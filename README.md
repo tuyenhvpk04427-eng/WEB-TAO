@@ -212,7 +212,7 @@ loop()}
 boot();
 $("#f").onsubmit=function(e){e.preventDefault();var f=e.target,d={n:f.n.value.trim(),c:f.c.value.trim(),p:f.p.value.trim(),m:f.m.value.trim(),e:f.e.value.trim()};if(f.website.value)return;if(!d.n||!/^[0-9+ .]{9,15}$/.test(d.p)){$("#ok").textContent="Vui lòng nhập tên và số điện thoại hợp lệ.";return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.e)){$("#ok").textContent="Vui lòng nhập email hợp lệ để nhận báo giá.";return}d={loai:"Đăng ký báo giá",ten:d.n,doanhnghiep:d.c,sdt:"'"+d.p,email:d.e,soluong:"",diachi:"",ghichu:d.m,donhang:"",tong:"",thoigian:new Date().toLocaleString("vi-VN")};
 var btn=f.querySelector(".sb");btn.disabled=true;
-fetch("https://script.google.com/macros/s/AKfycbyXZrXEZxUOIsPUmLlv_oc6m8pufCEDDlLrYKraUsGoxKrqhHjKTvM6Mc1Kuu9TnuSs/exec",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(){f.reset();$("#ok").textContent="Đã nhận thông tin. Báo giá và catalogue sẽ được gửi tới email của bạn trong ít phút.";btn.disabled=false}).catch(function(){$("#ok").textContent="Chưa gửi được yêu cầu. Vui lòng gọi 0708 117 926 hoặc nhắn Zalo để Givista hỗ trợ ngay.";btn.disabled=false})};
+fetch("https://script.google.com/macros/s/AKfycbx8XwuOz2j_4hEM0Vs_XhQq53I3wnqd3aVG5OwrR32bnkJ6PJ8gNTt9vVLfwv_AscZK/exec",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(){f.reset();$("#ok").textContent="Đã nhận thông tin. Báo giá và catalogue sẽ được gửi tới email của bạn trong ít phút.";btn.disabled=false}).catch(function(){$("#ok").textContent="Chưa gửi được yêu cầu. Vui lòng gọi 0708 117 926 hoặc nhắn Zalo để Givista hỗ trợ ngay.";btn.disabled=false})};
 </script><div id="shopv"><div id="shopbar"><a href="#">← Quà Tết 2027</a><span>Trang bán hàng Givista</span></div><iframe id="shopf" title="Givista – Trang bán hàng"></iframe></div>
 <script id="shopsrc" type="text/plain"><!DOCTYPE html>
 <html lang="vi">
@@ -1103,7 +1103,7 @@ d.getElementById('sbtn').addEventListener('click',function(){n.classList.remove(
 </style>
 <script>
 /* Dán link Web App của Google Apps Script vào đây để đơn hàng và form gửi thẳng vào Google Sheet */
-window.GV_SHEET='https://script.google.com/macros/s/AKfycbyXZrXEZxUOIsPUmLlv_oc6m8pufCEDDlLrYKraUsGoxKrqhHjKTvM6Mc1Kuu9TnuSs/exec';
+window.GV_SHEET='https://script.google.com/macros/s/AKfycbx8XwuOz2j_4hEM0Vs_XhQq53I3wnqd3aVG5OwrR32bnkJ6PJ8gNTt9vVLfwv_AscZK/exec';
 window.gvSend=function(d){d.thoigian=new Date().toLocaleString('vi-VN');
  if(!window.GV_SHEET)return;
  try{fetch(window.GV_SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).catch(function(){})}catch(e){}};
