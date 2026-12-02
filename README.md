@@ -76,8 +76,12 @@ form{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:10px;margin-top:2
 #shopf{flex:1;width:100%;border:0;background:#fff}
 </style>
 <style id="fullscreen-fix">
-html,body{width:100%;max-width:none;margin:0;padding-left:0;padding-right:0}
-#story,.st{width:100vw;max-width:none}
+html,body{overflow-x:hidden}
+body{margin:0}
+/* thoát khỏi khung hẹp của trang host: tràn đúng bằng chiều rộng màn hình, không lệch */
+#story{width:100vw;max-width:none;position:relative;left:auto;margin-left:calc(50% - 50vw)}
+#story .st{width:100%}
+#gv-root{width:100vw;max-width:none;margin-left:calc(50% - 50vw)}
 #fsbtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff40;background:#00000080;color:#fff;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px);font-size:18px;line-height:1}
 #fsbtn:hover{background:#000000b0}
 </style>
