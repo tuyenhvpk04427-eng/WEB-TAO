@@ -11,7 +11,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <iframe id="gvapp" title="Givista – Quà Tết 2027" allow="fullscreen" allowfullscreen></iframe>
 <button id="gvfs" type="button" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button>
 <script id="gvpage" type="text/plain"><!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8">
+<html lang="vi"><head><base href="about:srcdoc"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Givista – Quà Tết 2027</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap">
@@ -1282,6 +1282,9 @@ function openS(){if(!ok){ok=1;f.srcdoc=document.getElementById("shopsrc").textCo
 function closeS(){v.style.display="none";document.documentElement.style.overflow=""}
 function route(){location.hash==="#shop"?openS():closeS()}
 addEventListener("hashchange",route);route()})();
+<@@GVS@@/script>
+<script>
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href="#shop"],#shopbar a');if(!a)return;e.preventDefault();location.hash=a.getAttribute("href")==="#shop"?"#shop":"#back"},true);
 <@@GVS@@/script>
 </body></html>
 </script>
