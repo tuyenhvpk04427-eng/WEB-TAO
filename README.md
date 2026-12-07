@@ -10,7 +10,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 </style></head><body>
 <script>
 /* DÁN LINK WEB APP (Google Apps Script, kết thúc bằng /exec) VÀO ĐÂY — chỉ cần sửa 1 chỗ này */
-window.GV_SHEET_MAIN="https://script.google.com/macros/s/AKfycbyh_gV20NovwzBusodr2FbueW33cJ1Q13fR_AnRLvEMNAexD8TKJ9hfS1N1_26fBGAK/exec";
+window.GV_SHEET_MAIN="https://script.google.com/macros/s/AKfycbzZ9fnd4aYBvp5GcDOCULI_dmTcsmgGfejzpoLJmymLbrYtnN1JHIAQK0dnaRqFZA_n/exec";
 </script>
 <iframe id="gvapp" title="Givista – Trang bán hàng" allow="fullscreen" allowfullscreen></iframe>
 <button id="gvfs" type="button" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button>
@@ -999,7 +999,7 @@ d.getElementById('sbtn').addEventListener('click',function(){n.classList.remove(
 </style>
 <script>
 /* Dán link Web App của Google Apps Script vào đây để đơn hàng và form gửi thẳng vào Google Sheet */
-window.GV_SHEET=(function(){try{if(parent.GV_SHEET_MAIN)return parent.GV_SHEET_MAIN}catch(x){}return 'https://script.google.com/macros/s/AKfycbyh_gV20NovwzBusodr2FbueW33cJ1Q13fR_AnRLvEMNAexD8TKJ9hfS1N1_26fBGAK/exec'})();
+window.GV_SHEET=(function(){try{if(parent.GV_SHEET_MAIN)return parent.GV_SHEET_MAIN}catch(x){}return 'https://script.google.com/macros/s/AKfycbzZ9fnd4aYBvp5GcDOCULI_dmTcsmgGfejzpoLJmymLbrYtnN1JHIAQK0dnaRqFZA_n/exec'})();
 window.gvSend=function(d){
  d.thoigian=new Date().toLocaleString('vi-VN');
  d.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
