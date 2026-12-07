@@ -1177,9 +1177,9 @@ body,#gv-root,#gv-root .soft,#gv-root .crumb{background-color:#f8f1e4!important;
 #gvbook{position:fixed;inset:0;z-index:2147483000;display:none;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 38%,#0b1f6e 0%,#050c33 62%,#02051a 100%);color:#f6e4c1;font-family:"Be Vietnam Pro",system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #gvbook.on{display:flex;animation:gvbkin .35s ease-out}
 @keyframes gvbkin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-#gvbook .bt{width:100%;display:flex;align-items:center;gap:10px;padding:10px 16px;flex:none}
+#gvbook .bt{width:100%;display:flex;align-items:center;gap:10px;padding:4px 12px;flex:none}
 #gvbook .bt h2{margin:0 auto 0 0;font:600 15px/1.3 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.02em;color:#f1d28f;text-transform:none!important}
-#gvbook .ib{width:42px;height:42px;padding:0;border-radius:50%;border:1px solid rgba(241,210,143,.45);background:rgba(255,255,255,.07);color:#f1d28f;cursor:pointer;display:grid;place-items:center}
+#gvbook .ib{width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(241,210,143,.45);background:rgba(255,255,255,.07);color:#f1d28f;cursor:pointer;display:grid;place-items:center}
 #gvbook .ib:hover{background:rgba(255,255,255,.17)}
 #gvbook .ib:focus-visible{outline:2px solid #f1d28f;outline-offset:2px}
 #gvbook .ib svg{width:20px;height:20px}
@@ -1187,9 +1187,10 @@ body,#gv-root,#gv-root .soft,#gv-root .crumb{background-color:#f8f1e4!important;
 #gvbook #gvbk{position:relative;flex:none;filter:drop-shadow(0 18px 38px rgba(0,0,0,.6))}
 #gvbook .pg{background:#fff;overflow:hidden}
 #gvbook .pg img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
-#gvbook .bb{flex:none;display:flex;align-items:center;gap:14px;padding:12px 16px 6px}
+#gvbook .bb{flex:none;display:flex;align-items:center;gap:14px;padding:4px 16px 6px}
 #gvbook .ct{min-width:84px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
-#gvbook .hint{flex:none;margin:0;padding:0 16px 14px;font-size:12px;color:#a9b0d6;text-align:center}
+#gvbook .hint{display:none;flex:none;margin:0;padding:0 16px 8px;font-size:12px;color:#a9b0d6;text-align:center}
+@media(max-width:700px){#gvbook .hint{display:block}}
 @media(prefers-reduced-motion:reduce){#gvbook.on{animation:none}}
 </style>
 <div id="gvbook" role="dialog" aria-modal="true" aria-label="Catalog quà Tết Đinh Mùi 2027">
@@ -1218,7 +1219,7 @@ function snd(){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkit
  g2.gain.setValueAtTime(.0001,t2);g2.gain.exponentialRampToValueAtTime(.16,t2+.01);g2.gain.exponentialRampToValueAtTime(.0001,t2+.12);
  o.connect(g2);g2.connect(AC.destination);o.start(t2);o.stop(t2+.14)}catch(x){}}
 function dims(){var q=function(c){return ov.querySelector(c).offsetHeight},
- aw=ov.clientWidth-24,ah=ov.clientHeight-q('.bt')-q('.bb')-q('.hint')-20,w=Math.max(220,Math.min(aw,ah*RATIO));
+ aw=ov.clientWidth-8,ah=ov.clientHeight-q('.bt')-q('.bb')-q('.hint')-6,w=Math.max(220,Math.min(aw,ah*RATIO));
  return{w:Math.floor(w),h:Math.floor(w/RATIO)}}
 function upd(){ct.textContent='Trang '+(cur+1)+' / '+imgs.length}
 function build(){
@@ -1258,7 +1259,10 @@ addEventListener('resize',function(){if(!ov.classList.contains('on'))return;clea
 <script>
 (function(){
 var raw=document.getElementById("gvpage").textContent.split("<@@GVS@@/script").join("</script").split("<@@GVC@@!--").join("<!--");
-document.getElementById("gvapp").srcdoc=raw;
+var gf=document.getElementById("gvapp");gf.srcdoc=raw;
+function oc(){try{if(/catalog/i.test(location.hash)){var a=gf.contentDocument.querySelector("[data-catalog]");if(a)a.click()}}catch(x){}}
+gf.addEventListener("load",function(){setTimeout(oc,500)});
+window.addEventListener("hashchange",oc);
 var b=document.getElementById("gvfs"),d=document,e=d.documentElement;
 if(!(e.requestFullscreen||e.webkitRequestFullscreen)){b.style.display="none";return}
 b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}};
