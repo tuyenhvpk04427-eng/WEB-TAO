@@ -634,7 +634,7 @@ header{color:#fff}
 <ul class="ticks"><li>Thiết kế &amp; in logo miễn phí</li><li>Báo giá trọn gói, đủ chứng từ VAT</li><li>Giao đến từng địa chỉ trên toàn quốc</li></ul>
 <div class="call"><a href="tel:0708117926">Báo giá doanh nghiệp<b>0708 117 926</b></a><a href="tel:0969117926">Tư vấn đặt hàng<b>0969 117 926</b></a></div>
 </div>
-<form id="f" novalidate><h3>Đăng ký nhận báo giá</h3><p class="fnote">Điền đủ thông tin bên dưới, mất chưa đến 1 phút.</p><input name="n" required autocomplete="name" maxlength="60" placeholder="Họ và tên người liên hệ *"><input name="c" required autocomplete="organization" maxlength="100" placeholder="Tên công ty / doanh nghiệp *"><input name="p" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="Số điện thoại liên hệ *"><input name="e" type="email" autocomplete="email" maxlength="100" placeholder="Email nhận báo giá (nếu có)"><input name="q" required type="number" inputmode="numeric" min="1" max="10000" step="1" placeholder="Số lượng dự kiến (hộp) *"><input name="website" class="gv-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="gv-ck"><input type="checkbox" name="ok" required> Tôi đồng ý để Givista liên hệ tư vấn và báo giá qua số điện thoại này.</label><button class="btn" type="submit">NHẬN TƯ VẤN &amp; BÁO GIÁ NGAY →</button><div id="ok" role="status" aria-live="polite">Cảm ơn bạn! Givista sẽ liên hệ trong thời gian sớm nhất.</div></form>
+<form id="f" novalidate><h3>Đăng ký nhận báo giá</h3><p class="fnote">Điền đủ thông tin bên dưới, mất chưa đến 1 phút.</p><input name="n" required autocomplete="name" maxlength="60" placeholder="Họ và tên người liên hệ *"><input name="c" required autocomplete="organization" maxlength="100" placeholder="Tên công ty / doanh nghiệp *"><input name="p" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="Số điện thoại liên hệ *"><input name="e" type="email" autocomplete="email" maxlength="100" placeholder="Email nhận báo giá &amp; catalogue (nếu có)"><input name="q" required type="number" inputmode="numeric" min="1" max="10000" step="1" placeholder="Số lượng dự kiến (hộp) *"><input name="website" class="gv-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="gv-ck"><input type="checkbox" name="ok" required> Tôi đồng ý để Givista liên hệ tư vấn và báo giá qua số điện thoại này.</label><button class="btn" type="submit">NHẬN TƯ VẤN &amp; BÁO GIÁ NGAY →</button><div id="ok" role="status" aria-live="polite">Cảm ơn bạn! Givista sẽ liên hệ trong thời gian sớm nhất.</div></form>
 </div></section>
 </div><div id="catview" hidden></div></main>
 
@@ -927,7 +927,7 @@ f.addEventListener('submit',function(e){e.preventDefault();
  var gate=V.cool();if(gate){V.msg(ok,gate,1);ok.style.display='block';return}
  var bt=f.querySelector('button[type=submit]');bt.disabled=true;
  var lbl=bt.textContent;bt.textContent='Đang gửi…';
- window.gvSend({loai:'Đăng ký báo giá',ten:r.n,doanhnghiep:r.c,sdt:"'"+r.p,email:r.e,soluong:r.q,diachi:'',ghichu:'',donhang:'',tong:''}).then(function(st){
+ window.gvQuote(r);window.gvSend({loai:'Đăng ký báo giá',ten:r.n,doanhnghiep:r.c,sdt:"'"+r.p,email:r.e,soluong:r.q,diachi:'',ghichu:'',donhang:'',tong:''}).then(function(st){
   bt.textContent=lbl;
   if(st==='fail'){V.msg(ok,'Chưa gửi được yêu cầu. Vui lòng thử lại hoặc gọi 0708 117 926 để được hỗ trợ ngay.',1);ok.style.display='block';bt.disabled=false;return}
   V.stamp();ok.style.display='none';window.gvCard({ten:r.n,sdt:r.p,dn:r.c,sl:r.q,em:r.e});f.reset();
@@ -989,7 +989,7 @@ d.getElementById('sbtn').addEventListener('click',function(){n.classList.remove(
 </style>
 <div class="ov" id="ov" data-close></div>
 <aside id="cartp" aria-label="Giỏ hàng" aria-hidden="true"><div class="ch"><h3>Giỏ hàng</h3><button class="x" type="button" data-close aria-label="Đóng">×</button></div><div class="cb" id="cb"></div>
-<form class="cf" id="cf" novalidate><div class="tot"><span>Tạm tính (giá từ)</span><span id="ct">0₫</span></div><input name="n" required autocomplete="name" maxlength="60" placeholder="Họ và tên người đặt *"><input name="c" autocomplete="organization" maxlength="100" placeholder="Tên doanh nghiệp (nếu có)"><input name="p" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="Số điện thoại liên hệ *"><input name="e" type="email" autocomplete="email" maxlength="100" placeholder="Email nhận báo giá (nếu có)"><input name="a" required autocomplete="street-address" maxlength="200" placeholder="Địa chỉ nhận hàng (số nhà, đường, phường/xã, tỉnh/thành) *"><textarea name="m" rows="2" maxlength="500" placeholder="Ghi chú: logo cần in, ngày giao…"></textarea><input name="website" class="gv-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="gv-ck"><input type="checkbox" name="ok" required> Tôi xác nhận thông tin trên đúng và đồng ý để Givista liên hệ xác nhận đơn hàng.</label><button class="btn" type="submit">Gửi đơn đặt hàng</button><div id="cm" role="status" aria-live="polite"></div></form></aside>
+<form class="cf" id="cf" novalidate><div class="tot"><span>Tạm tính (giá từ)</span><span id="ct">0₫</span></div><input name="n" required autocomplete="name" maxlength="60" placeholder="Họ và tên người đặt *"><input name="c" autocomplete="organization" maxlength="100" placeholder="Tên doanh nghiệp (nếu có)"><input name="p" required type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="Số điện thoại liên hệ *"><input name="e" type="email" autocomplete="email" maxlength="100" placeholder="Email nhận báo giá &amp; catalogue (nếu có)"><input name="a" required autocomplete="street-address" maxlength="200" placeholder="Địa chỉ nhận hàng (số nhà, đường, phường/xã, tỉnh/thành) *"><textarea name="m" rows="2" maxlength="500" placeholder="Ghi chú: logo cần in, ngày giao…"></textarea><input name="website" class="gv-hp" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="gv-ck"><input type="checkbox" name="ok" required> Tôi xác nhận thông tin trên đúng và đồng ý để Givista liên hệ xác nhận đơn hàng.</label><button class="btn" type="submit">Gửi đơn đặt hàng</button><div id="cm" role="status" aria-live="polite"></div></form></aside>
 <div id="pm" role="dialog" aria-modal="true" aria-label="Chi tiết sản phẩm"></div>
 <style>
 #gv-root .intro .ihead{max-width:820px}
@@ -1000,6 +1000,12 @@ d.getElementById('sbtn').addEventListener('click',function(){n.classList.remove(
 <script>
 /* Dán link Web App của Google Apps Script vào đây để đơn hàng và form gửi thẳng vào Google Sheet */
 window.GV_SHEET=(function(){try{if(parent.GV_SHEET_MAIN)return parent.GV_SHEET_MAIN}catch(x){}return 'https://script.google.com/macros/s/AKfycbzZ9fnd4aYBvp5GcDOCULI_dmTcsmgGfejzpoLJmymLbrYtnN1JHIAQK0dnaRqFZA_n/exec'})();
+/* Email báo giá tự động: link Web App Apps Script (givista-apps-script.gs) và link báo giá/catalogue */
+window.GV_QUOTE_URL='https://script.google.com/macros/s/AKfycbxlrg9dxBjmOeY3GzbJxRCI8PnOAyvAfJWPQihdZCAlukdXX3u39nyLyqse9A_mloCK/exec';
+window.GV_QUOTE_LINK='https://givista.vn/';
+window.gvQuote=function(r){try{if(!r||!r.e||!window.GV_QUOTE_URL)return;
+ fetch(window.GV_QUOTE_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},
+  body:JSON.stringify({dx:'',ten:r.n,cty:r.c,mail:r.e,sdt:r.p,ns:'',link:window.GV_QUOTE_LINK})}).catch(function(){})}catch(x){}};
 window.gvSend=function(d){
  d.thoigian=new Date().toLocaleString('vi-VN');
  d.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
