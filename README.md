@@ -8,6 +8,10 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #gvfs{position:fixed;left:14px;bottom:14px;z-index:2147483647;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff40;background:#00000099;color:#fff;cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1;padding:0}
 #gvfs:hover{background:#000}
 </style></head><body>
+<script>
+/* DÁN LINK WEB APP (Google Apps Script, kết thúc bằng /exec) VÀO ĐÂY — chỉ cần sửa 1 chỗ này */
+window.GV_SHEET_MAIN="https://script.google.com/macros/s/AKfycbyh_gV20NovwzBusodr2FbueW33cJ1Q13fR_AnRLvEMNAexD8TKJ9hfS1N1_26fBGAK/exec";
+</script>
 <iframe id="gvapp" title="Givista – Trang bán hàng" allow="fullscreen" allowfullscreen></iframe>
 <button id="gvfs" type="button" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button>
 <script id="gvpage" type="text/plain"><!DOCTYPE html>
@@ -922,9 +926,12 @@ f.addEventListener('submit',function(e){e.preventDefault();
  if(r.website){ok.style.display='block';f.reset();return}
  var gate=V.cool();if(gate){V.msg(ok,gate,1);ok.style.display='block';return}
  var bt=f.querySelector('button[type=submit]');bt.disabled=true;
- window.gvSend({loai:'Đăng ký báo giá',ten:r.n,doanhnghiep:r.c,sdt:"'"+r.p,email:r.e,soluong:r.q,diachi:'',ghichu:'',donhang:'',tong:''});
- V.stamp();ok.style.display='none';window.gvCard({ten:r.n,sdt:r.p,dn:r.c,sl:r.q});f.reset();
- setTimeout(function(){bt.disabled=false},4000)})})();
+ var lbl=bt.textContent;bt.textContent='Đang gửi…';
+ window.gvSend({loai:'Đăng ký báo giá',ten:r.n,doanhnghiep:r.c,sdt:"'"+r.p,email:r.e,soluong:r.q,diachi:'',ghichu:'',donhang:'',tong:''}).then(function(st){
+  bt.textContent=lbl;
+  if(st==='fail'){V.msg(ok,'Chưa gửi được yêu cầu. Vui lòng thử lại hoặc gọi 0708 117 926 để được hỗ trợ ngay.',1);ok.style.display='block';bt.disabled=false;return}
+  V.stamp();ok.style.display='none';window.gvCard({ten:r.n,sdt:r.p,dn:r.c,sl:r.q,em:r.e});f.reset();
+  setTimeout(function(){bt.disabled=false},4000)})})})();
 <@@GVS@@/script>
 <script>
 (function(){var sl=document.querySelectorAll('.bnr .sl'),i=0,t;
@@ -992,10 +999,20 @@ d.getElementById('sbtn').addEventListener('click',function(){n.classList.remove(
 </style>
 <script>
 /* Dán link Web App của Google Apps Script vào đây để đơn hàng và form gửi thẳng vào Google Sheet */
-window.GV_SHEET='https://script.google.com/macros/s/AKfycbzLGlwC22Fq82iSf4egpeEd5b-SlR7EL4J5s1kLTjQS9k4gQmXCvFZ4k2lUp11HHcvi/exec';
-window.gvSend=function(d){d.thoigian=new Date().toLocaleString('vi-VN');
- if(!window.GV_SHEET)return;
- try{fetch(window.GV_SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).catch(function(){})}catch(e){}};
+window.GV_SHEET=(function(){try{if(parent.GV_SHEET_MAIN)return parent.GV_SHEET_MAIN}catch(x){}return 'https://script.google.com/macros/s/AKfycbyh_gV20NovwzBusodr2FbueW33cJ1Q13fR_AnRLvEMNAexD8TKJ9hfS1N1_26fBGAK/exec'})();
+window.gvSend=function(d){
+ d.thoigian=new Date().toLocaleString('vi-VN');
+ d.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ if(!window.GV_SHEET)return Promise.resolve('unknown');
+ var u=window.GV_SHEET,body=JSON.stringify(d),H={'Content-Type':'text/plain;charset=utf-8'};
+ var ctl=window.AbortController?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort()},20000):0;
+ return fetch(u,{method:'POST',headers:H,body:body,redirect:'follow',signal:ctl?ctl.signal:undefined})
+  .then(function(r){return r.text()})
+  .then(function(t){clearTimeout(tm);var j;try{j=JSON.parse(t)}catch(e){return 'unknown'}return j&&j.ok===false?'fail':'ok'})
+  .catch(function(){clearTimeout(tm);
+   try{return fetch(u,{method:'POST',mode:'no-cors',keepalive:true,headers:H,body:body}).then(function(){return 'unknown'},function(){return 'fail'})}
+   catch(e){return Promise.resolve('fail')}});
+};
 <@@GVS@@/script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@500;600;700&display=swap">
 <style>
