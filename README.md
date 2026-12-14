@@ -1813,6 +1813,11 @@ if(!(e.requestFullscreen||e.webkitRequestFullscreen)){b.style.display="none";ret
 b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}};
 })();
 </script>
+<style>
+.woot-widget-holder{z-index:2147483646!important}
+.woot--bubble-holder{z-index:2147483646!important}
+@media(min-width:668px){.woot-widget-holder{right:14px!important;bottom:130px!important;height:calc(100% - 150px)!important;max-height:590px!important}}
+</style>
 <!-- Chatbot Mooly (trang ngoài, không nằm trong iframe). Bong bóng mặc định được ẩn; nút "Chat" nằm cạnh nút Zalo -->
 <script>
 (function(){
@@ -1820,7 +1825,7 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
   window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
   window.addEventListener("chatwoot:ready",function(){ready=true;if(pending){pending=false;try{window.$chatwoot.toggle("open")}catch(e){}checkOpened()}});
   function holder(){return document.querySelector(".woot-widget-holder")}
-  function isOpen(){var h=holder();return !!h&&!h.classList.contains("woot--hide")&&h.offsetHeight>0}
+  function isOpen(){if(window.$chatwoot&&typeof window.$chatwoot.isOpen==="boolean")return window.$chatwoot.isOpen;var h=holder();return !!h&&!h.classList.contains("woot--hide")&&h.offsetHeight>0}
   function toast(){
     var t=document.getElementById("gv-chat-toast");
     if(!t){t=document.createElement("div");t.id="gv-chat-toast";
