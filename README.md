@@ -983,7 +983,8 @@ window.gvCard=function(d){
 
 
 
-<div class="float"><a href="https://zalo.me/1430671238891943406">Zalo</a></div>
+<div class="float"><a href="#" id="gv-chat-open" role="button" aria-label="Chat với Givista" style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>Chat</a><a href="https://zalo.me/1430671238891943406">Zalo</a></div>
+<script>(function(){var b=document.getElementById("gv-chat-open");if(!b)return;b.addEventListener("click",function(e){e.preventDefault();try{window.parent.postMessage("gv-chat-toggle","*")}catch(x){}})})();<@@GVS@@/script>
 <script>
 (function(){var V=window.gvVal={};
 V.phone=function(v){var x=String(v||'').replace(/[\s.\-()]/g,'');if(!x)return{e:'Vui lòng nhập số điện thoại.'};
@@ -1812,35 +1813,27 @@ if(!(e.requestFullscreen||e.webkitRequestFullscreen)){b.style.display="none";ret
 b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}};
 })();
 </script>
-<!-- Chatbot Mooly (trang ngoài, không nằm trong iframe) -->
-<style>
-.woot--bubble-holder{display:block!important;visibility:visible!important;opacity:1!important;z-index:2147483646!important}
-.woot-widget-holder{z-index:2147483646!important}
-#gv-chatfb{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:2px solid #b98a3e;background:#001b72;color:#fff;font-size:26px;cursor:pointer;z-index:2147483646;display:none;place-items:center;padding:0;box-shadow:0 4px 16px #0006}
-</style>
-<button id="gv-chatfb" type="button" aria-label="Chat với Givista" title="Chat với Givista">💬</button>
+<!-- Chatbot Mooly (trang ngoài, không nằm trong iframe). Bong bóng mặc định được ẩn; nút "Chat" nằm cạnh nút Zalo -->
 <script>
 (function(){
-  var BASE_URL="https://mooly.vn", TOKEN="EEsUdWsMuKmGLyPrp9BWjRY1", started=false, tries=0;
-  window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:false,darkMode:"light"};
-  function hasBubble(){return !!document.querySelector(".woot--bubble-holder,.woot-widget-bubble")}
+  var BASE_URL="https://mooly.vn", TOKEN="EEsUdWsMuKmGLyPrp9BWjRY1", started=false, ready=false, pending=false, tries=0;
+  window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
+  window.addEventListener("chatwoot:ready",function(){ready=true;if(pending){pending=false;try{window.$chatwoot.toggle("open")}catch(e){}}});
+  window.addEventListener("message",function(e){
+    if(e.data!=="gv-chat-toggle")return;
+    if(ready&&window.$chatwoot){try{window.$chatwoot.toggle()}catch(x){}}else{pending=true;load()}
+  });
   function boot(){
     if(started)return; started=true;
-    try{window.chatwootSDK.run({websiteToken:TOKEN,baseUrl:BASE_URL})}catch(e){started=false;return}
-    /* Nếu sau 6 giây vẫn chưa có bong bóng gốc -> hiện nút dự phòng, bấm để mở khung chat */
-    setTimeout(function(){
-      if(hasBubble())return;
-      var fb=document.getElementById("gv-chatfb");if(!fb)return;
-      fb.style.display="grid";
-      fb.onclick=function(){try{window.$chatwoot&&window.$chatwoot.toggle("open")}catch(e){}};
-    },6000);
+    try{window.chatwootSDK.run({websiteToken:TOKEN,baseUrl:BASE_URL})}catch(e){started=false}
   }
   function load(){
     if(window.chatwootSDK&&window.chatwootSDK.run){boot();return}
+    if(document.getElementById("gv-mooly-sdk"))return;
     var g=document.createElement("script");
-    g.src=BASE_URL+"/packs/js/sdk.js";g.async=true;
+    g.id="gv-mooly-sdk";g.src=BASE_URL+"/packs/js/sdk.js";g.async=true;
     g.onload=boot;
-    g.onerror=function(){ if(++tries<3)setTimeout(load,2000) };
+    g.onerror=function(){g.remove();if(++tries<3)setTimeout(load,2000)};
     (document.head||document.body||document.documentElement).appendChild(g);
   }
   if(document.readyState==="complete")load();else window.addEventListener("load",load);
