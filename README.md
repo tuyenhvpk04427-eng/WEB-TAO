@@ -1814,9 +1814,11 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 })();
 </script>
 <style>
-.woot-widget-holder{z-index:2147483646!important}
+.woot-widget-holder{z-index:2147483646!important;background:#fff!important;border-radius:16px!important;overflow:hidden}
 .woot--bubble-holder{z-index:2147483646!important}
-@media(min-width:668px){.woot-widget-holder{right:14px!important;bottom:130px!important;height:calc(100% - 150px)!important;max-height:590px!important}}
+.woot-widget-holder::before{content:"Đang kết nối khung chat…\A Nếu khung này vẫn trống, bạn vui lòng nhắn Zalo giúp mình nhé.";white-space:pre-line;position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#12183a;font:14px/1.6 system-ui,sans-serif}
+.woot-widget-holder iframe{position:relative;z-index:1}
+@media(min-width:668px){.woot-widget-holder{right:14px!important;bottom:210px!important;height:calc(100% - 230px)!important;max-height:590px!important}}
 </style>
 <!-- Cài đặt + nút "Chat" (nằm cạnh Zalo) điều khiển khung chat Mooly -->
 <script>
@@ -1835,7 +1837,7 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
   function toast(){
     var t=document.getElementById("gv-chat-toast");
     if(!t){t=document.createElement("div");t.id="gv-chat-toast";
-      t.style.cssText="position:fixed;right:14px;bottom:130px;max-width:280px;background:#12183a;color:#fff;font:13px/1.45 system-ui,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px #0005;z-index:2147483647";
+      t.style.cssText="position:fixed;right:14px;bottom:210px;max-width:280px;background:#12183a;color:#fff;font:13px/1.45 system-ui,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px #0005;z-index:2147483647";
       document.body.appendChild(t)}
     t.innerHTML="Khung chat đang tạm thời chưa kết nối được. Bạn vui lòng nhắn Zalo giúp mình nhé.<div id=\"gv-chat-diag\" style=\"margin-top:6px;font:10px/1.3 monospace;opacity:.6;word-break:break-all\">đang kiểm tra…</div>";
     t.style.display="block";
