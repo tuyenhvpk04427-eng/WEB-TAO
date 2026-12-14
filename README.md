@@ -1818,10 +1818,25 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 (function(){
   var BASE_URL="https://mooly.vn", TOKEN="EEsUdWsMuKmGLyPrp9BWjRY1", started=false, ready=false, pending=false, tries=0;
   window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
-  window.addEventListener("chatwoot:ready",function(){ready=true;if(pending){pending=false;try{window.$chatwoot.toggle("open")}catch(e){}}});
+  window.addEventListener("chatwoot:ready",function(){ready=true;if(pending){pending=false;try{window.$chatwoot.toggle("open")}catch(e){}checkOpened()}});
+  function holder(){return document.querySelector(".woot-widget-holder")}
+  function isOpen(){var h=holder();return !!h&&!h.classList.contains("woot--hide")&&h.offsetHeight>0}
+  function toast(){
+    var t=document.getElementById("gv-chat-toast");
+    if(!t){t=document.createElement("div");t.id="gv-chat-toast";
+      t.style.cssText="position:fixed;right:14px;bottom:130px;max-width:260px;background:#12183a;color:#fff;font:13px/1.45 system-ui,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px #0005;z-index:2147483647";
+      t.textContent="Khung chat đang tạm thời chưa kết nối được. Bạn vui lòng nhắn Zalo giúp mình nhé.";
+      document.body.appendChild(t)}
+    t.style.display="block";setTimeout(function(){t.style.display="none"},6000);
+  }
+  function checkOpened(){setTimeout(function(){if(!isOpen())toast()},3000)}
   window.addEventListener("message",function(e){
     if(e.data!=="gv-chat-toggle")return;
-    if(ready&&window.$chatwoot){try{window.$chatwoot.toggle()}catch(x){}}else{pending=true;load()}
+    if(ready&&window.$chatwoot){
+      var wasOpen=isOpen();
+      try{window.$chatwoot.toggle()}catch(x){}
+      if(!wasOpen)checkOpened();
+    }else{pending=true;load();setTimeout(function(){if(!ready)toast()},4000)}
   });
   function boot(){
     if(started)return; started=true;
