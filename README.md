@@ -1813,19 +1813,66 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 })();
 </script>
 <!-- Chatbot Mooly (trang ngoài, không nằm trong iframe) -->
+<style>
+.woot--bubble-holder{display:block!important;visibility:visible!important;opacity:1!important;z-index:2147483646!important}
+.woot-widget-holder{z-index:2147483646!important}
+#gv-chatfb{position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:2px solid #b98a3e;background:#001b72;color:#fff;font-size:26px;cursor:pointer;z-index:2147483646;display:none;place-items:center;padding:0;box-shadow:0 4px 16px #0006}
+</style>
+<button id="gv-chatfb" type="button" aria-label="Chat với Givista" title="Chat với Givista">💬</button>
 <script>
-  (function(d,t) {
-    var BASE_URL="https://mooly.vn";
-    var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
-    g.src=BASE_URL+"/packs/js/sdk.js";
-    g.async=true;
-    s.parentNode.insertBefore(g,s);
-    g.onload=function(){
-      window.chatwootSDK.run({
-        websiteToken: "EEsUdWsMuKmGLyPrp9BWjRY1",
-        baseUrl: BASE_URL
-      });
-    };
-  })(document,"script");
+(function(){
+  var BASE_URL="https://mooly.vn", TOKEN="EEsUdWsMuKmGLyPrp9BWjRY1", started=false, tries=0;
+  window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:false,darkMode:"light"};
+  function hasBubble(){return !!document.querySelector(".woot--bubble-holder,.woot-widget-bubble")}
+  function boot(){
+    if(started)return; started=true;
+    try{window.chatwootSDK.run({websiteToken:TOKEN,baseUrl:BASE_URL})}catch(e){started=false;return}
+    /* Nếu sau 6 giây vẫn chưa có bong bóng gốc -> hiện nút dự phòng, bấm để mở khung chat */
+    setTimeout(function(){
+      if(hasBubble())return;
+      var fb=document.getElementById("gv-chatfb");if(!fb)return;
+      fb.style.display="grid";
+      fb.onclick=function(){try{window.$chatwoot&&window.$chatwoot.toggle("open")}catch(e){}};
+    },6000);
+  }
+  function load(){
+    if(window.chatwootSDK&&window.chatwootSDK.run){boot();return}
+    var g=document.createElement("script");
+    g.src=BASE_URL+"/packs/js/sdk.js";g.async=true;
+    g.onload=boot;
+    g.onerror=function(){ if(++tries<3)setTimeout(load,2000) };
+    (document.head||document.body||document.documentElement).appendChild(g);
+  }
+  if(document.readyState==="complete")load();else window.addEventListener("load",load);
+})();
+</script>
+<!-- Chẩn đoán chatbot: thêm #chatdebug vào cuối địa chỉ trang -->
+<script>
+(function(){
+  function run(){
+    if(location.hash.indexOf("chatdebug")<0||document.getElementById("gv-dbg"))return;
+    var box=document.createElement("pre");box.id="gv-dbg";
+    box.style.cssText="position:fixed;left:8px;right:8px;top:8px;z-index:2147483647;background:rgba(0,0,0,.88);color:#7CFC8A;font:12px/1.5 monospace;padding:10px 12px;border-radius:8px;white-space:pre-wrap;max-height:70vh;overflow:auto";
+    document.body.appendChild(box);
+    function log(m){box.textContent+=m+"\n"}
+    var BASE="https://mooly.vn",TOKEN="EEsUdWsMuKmGLyPrp9BWjRY1";
+    log("1. Trang dang chay tai: "+location.href);
+    if(location.protocol==="file:")log("   !! Dang mo bang file:// -> hay dua len hosting/ten mien that");
+    window.addEventListener("chatwoot:ready",function(){log("* chatwoot:ready (widget san sang)")});
+    window.addEventListener("chatwoot:error",function(e){log("* chatwoot:error "+JSON.stringify(e&&e.detail))});
+    fetch(BASE+"/packs/js/sdk.js",{mode:"no-cors"}).then(function(){log("2. Tai sdk.js: OK")}).catch(function(e){log("2. Tai sdk.js: THAT BAI (bi chan mang / CSP / trinh chan quang cao): "+e)});
+    fetch(BASE+"/api/v1/widget/config?website_token="+TOKEN+"&locale=vi",{method:"POST"}).then(function(r){return r.text().then(function(t){
+      log("3. Kiem tra token: HTTP "+r.status+(r.status==200?" -> TOKEN HOP LE":r.status==404?" -> TOKEN SAI hoac hop thu da tat":" -> xem lai cai dat hop thu"));
+      log("   "+t.slice(0,160));
+    })}).catch(function(e){log("3. Kiem tra token: khong goi duoc ("+e+") -> CORS/ten mien chua duoc cho phep");});
+    setTimeout(function(){
+      log("4. window.chatwootSDK: "+(typeof window.chatwootSDK));
+      log("5. Bong bong chat: "+(document.querySelector(".woot-widget-bubble,.woot--bubble-holder,.woot-widget-holder")?"CO":"KHONG CO"));
+      log("-> Chup man hinh khung nay gui lai.");
+    },5000);
+  }
+  if(document.readyState==="complete")run();else window.addEventListener("load",run);
+  window.addEventListener("hashchange",run);
+})();
 </script>
 </body></html>
