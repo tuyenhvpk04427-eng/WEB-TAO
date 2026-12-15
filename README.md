@@ -1823,43 +1823,21 @@ if(!(e.requestFullscreen||e.webkitRequestFullscreen)){b.style.display="none";ret
 b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}};
 })();
 </script>
-<!-- ===== Chatbot Mooly ===== -->
-<style>
-.woot-widget-holder,.woot--bubble-holder{z-index:2147483647!important}
-.woot-widget-holder{border-radius:16px!important;overflow:hidden}
-@media(min-width:668px){.woot-widget-holder{right:14px!important;bottom:210px!important;height:calc(100% - 230px)!important;max-height:590px!important}}
-</style>
+<!-- ===== Chatbot Mooly: nút "Chat" trong trang chỉ việc mở khung chat gốc của Mooly ===== -->
+<style>.woot-widget-holder,.woot--bubble-holder{z-index:2147483647!important}</style>
 <script>
-(function(){
-  var TOKEN="FcbMSAWJmviBh2AD9z4SrBad",BASE="https://mooly.vn",ZALO="https://zalo.me/1430671238891943406";
-  window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
-  var box=null,timer=0;
-  function msg(html,ms){
-    if(!box){box=document.createElement("div");box.id="gv-chat-toast";
-      box.style.cssText="position:fixed;right:14px;bottom:210px;max-width:290px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;box-shadow:0 6px 18px #0005;z-index:2147483647";
-      document.body.appendChild(box)}
-    box.innerHTML=html;box.style.display="block";clearTimeout(timer);
-    if(ms)timer=setTimeout(function(){box.style.display="none"},ms);
-  }
-  function hide(){if(box)box.style.display="none"}
-  function diag(cb){
-    var c=window.$chatwoot,o="host:"+location.host+" sdk:"+(window.chatwootSDK?1:0)+" widget:"+(c?1:0)+" loaded:"+(c&&c.hasLoaded?1:0),done=false;
-    function fin(x){if(done)return;done=true;cb(o+" cfg:"+x)}
-    try{fetch(BASE+"/api/v1/widget/config?website_token="+TOKEN+"&locale=vi",{method:"POST"}).then(function(r){fin(r.status)}).catch(function(){fin("loi-mang")})}catch(e){fin("n/a")}
-    setTimeout(function(){fin("timeout")},4000);
-  }
-  function fail(){
-    msg('Khung chat đang tạm thời chưa kết nối được. Bạn vui lòng <a href="'+ZALO+'" target="_blank" rel="noopener" style="color:#f3d9a0;font-weight:700">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926" style="color:#f3d9a0;font-weight:700">0708 117 926</a> giúp mình nhé.<div id="gv-chat-diag" style="margin-top:8px;font:11px/1.4 monospace;opacity:.9;word-break:break-all">đang kiểm tra…</div>',45000);
-    diag(function(x){var d=document.getElementById("gv-chat-diag");if(d)d.textContent=x});
-  }
-  function openChat(tries){
-    var c=window.$chatwoot;
-    if(c&&c.hasLoaded&&typeof c.toggle==="function"){hide();try{c.toggle(c.isOpen===true?"close":"open")}catch(x){}return}
-    if(tries===0)msg("Đang kết nối với nhân viên…",0);
-    if(tries<24)setTimeout(function(){openChat(tries+1)},500);else fail();
-  }
-  window.addEventListener("message",function(e){if(e.data==="gv-chat-toggle")openChat(0)});
-})();
+window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
+window.addEventListener("message",function(e){
+  if(e.data!=="gv-chat-toggle")return;
+  var c=window.$chatwoot;
+  if(c&&typeof c.toggle==="function"){try{c.toggle(c.isOpen===true?"close":"open")}catch(x){}return}
+  var t=document.getElementById("gv-chat-toast");
+  if(!t){t=document.createElement("div");t.id="gv-chat-toast";
+    t.style.cssText="position:fixed;right:14px;top:14px;max-width:290px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;z-index:2147483647";
+    document.body.appendChild(t)}
+  t.innerHTML='Khung chat đang tải, bạn thử lại sau vài giây nhé. Cần gấp thì <a href="https://zalo.me/1430671238891943406" target="_blank" rel="noopener" style="color:#f3d9a0;font-weight:700">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926" style="color:#f3d9a0;font-weight:700">0708 117 926</a>.';
+  t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},8000);
+});
 </script>
 <!-- Chatbot Mooly (đúng đoạn mã gốc) -->
 <script>
