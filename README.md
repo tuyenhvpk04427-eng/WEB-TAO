@@ -1864,6 +1864,8 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
 <script>
 (function(){
   var BASE_URL="https://mooly.vn", TOKEN="bk3RthCuzcotKQ4HdqNPXxum";
+  /* Nếu trình duyệt bị chặn gọi thẳng Mooly (lỗi "Failed to fetch"), dán địa chỉ Cloudflare Worker vào đây, ví dụ "https://givista-chat.ten-ban.workers.dev" (xem file cloudflare-worker-mooly-proxy.js). Để trống = gọi thẳng mooly.vn. */
+  var PROXY_URL="";
   window.chatwootSettings={position:"right",type:"standard",darkMode:"light",locale:"vi"};
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(x){return null}}
 
@@ -1913,7 +1915,7 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
   /* ================= PHẦN 2: khung nhắn tin tự dựng (API widget của Mooly) ================= */
   var box=document.getElementById("gvchat"),list=document.getElementById("gvch-m"),inp=document.getElementById("gvch-i"),
       form=document.getElementById("gvch-f"),btn=document.getElementById("gvch-s");
-  var W=BASE_URL+"/api/v1/widget", Q="?website_token="+encodeURIComponent(TOKEN)+"&locale=vi";
+  var W=(PROXY_URL||BASE_URL)+"/api/v1/widget", Q="?website_token="+encodeURIComponent(TOKEN)+"&locale=vi";
   var tok=ls("gv_wtok2"),seen={},poll=null,sending=false,typingEl=null,typingTimer=null,greeted=false;
   var ZALO='<a href="https://zalo.me/1430671238891943406" target="_blank" rel="noopener">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926">0708 117 926</a>';
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -1971,7 +1973,14 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
       if(e&&/HTTP 40[13]/.test(e.message)){tok=null;ls("gv_wtok2",null)}
       bubble.style.opacity=".55";
       var dt=(e&&e.message||"lỗi")+(e&&e.step?" · "+e.step:"")+(e&&e.body?" · "+e.body:"");
-      add("sys","Chưa gửi được tin nhắn. Bạn "+ZALO+" giúp mình nhé.<br><small style=\"opacity:.75\">Mã lỗi: "+esc(dt)+" · tên miền: "+esc(location.hostname||"file")+"</small>");
+      var el=add("sys","Chưa gửi được tin nhắn. Bạn "+ZALO+" giúp mình nhé.<br><small style=\"opacity:.75\">Mã lỗi: "+esc(dt)+" · tên miền: "+esc(location.hostname||"file")+"</small>");
+      if(e&&/Failed to fetch|NetworkError|Load failed/i.test(e.message||"")){
+        fetch(BASE_URL+"/",{mode:"no-cors",cache:"no-store"}).then(function(){
+          el.querySelector("small").insertAdjacentHTML("beforeend"," · tới được mooly.vn: có (trình duyệt bị chặn gọi API từ trang này)")
+        },function(){
+          el.querySelector("small").insertAdjacentHTML("beforeend"," · tới được mooly.vn: không (mạng/tiện ích chặn)")
+        });
+      }
     }).then(function(){sending=false;btn.disabled=false;inp.focus();setTimeout(fetchMsgs,1500)});
   }
   form.addEventListener("submit",function(e){e.preventDefault();var t=inp.value.trim();if(!t)return;inp.value="";inp.style.height="";send(t)});
@@ -1984,15 +1993,7 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
   function openChat(){
     if(ownOpen()){closeOwn();return}
     if(nativeOK){try{window.$chatwoot.toggle(window.$chatwoot.isOpen===true?"close":"open")}catch(x){}return}
-    if(loading||(loaded&&!failed)){
-      toast("Đang kết nối chat…");
-      var t0=Date.now();
-      (function w(){if(nativeOK){untoast();try{window.$chatwoot.toggle("open")}catch(x){}return}
-        if(Date.now()-t0<6000)return setTimeout(w,300);
-        untoast();openOwn()})();
-      return;
-    }
-    openOwn();
+    openOwn(); /* mở ngay, không bắt khách chờ */
   }
   window.addEventListener("message",function(e){
     if(e.data==="gv-chat-toggle"){openChat();return}
