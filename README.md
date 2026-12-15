@@ -1823,36 +1823,59 @@ if(!(e.requestFullscreen||e.webkitRequestFullscreen)){b.style.display="none";ret
 b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}};
 })();
 </script>
-<!-- ===== Chatbot Mooly: nút "Chat" trong trang chỉ việc mở khung chat gốc của Mooly ===== -->
+<!-- ===== Chatbot Mooly (Chatwoot SDK): tải có thử lại, nút Chat tự mở khi khung chat sẵn sàng ===== -->
 <style>.woot-widget-holder,.woot--bubble-holder{z-index:2147483647!important}</style>
 <script>
-window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
-window.addEventListener("message",function(e){
-  if(e.data!=="gv-chat-toggle")return;
-  var c=window.$chatwoot;
-  if(c&&typeof c.toggle==="function"){try{c.toggle(c.isOpen===true?"close":"open")}catch(x){}return}
-  var t=document.getElementById("gv-chat-toast");
-  if(!t){t=document.createElement("div");t.id="gv-chat-toast";
-    t.style.cssText="position:fixed;right:14px;top:14px;max-width:290px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;z-index:2147483647";
-    document.body.appendChild(t)}
-  t.innerHTML='Khung chat đang tải, bạn thử lại sau vài giây nhé. Cần gấp thì <a href="https://zalo.me/1430671238891943406" target="_blank" rel="noopener" style="color:#f3d9a0;font-weight:700">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926" style="color:#f3d9a0;font-weight:700">0708 117 926</a>.';
-  t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},8000);
-});
-</script>
-<!-- Chatbot Mooly (đúng đoạn mã gốc) -->
-<script>
-  (function(d,t) {
-    var BASE_URL="https://mooly.vn";
-    var g=d.createElement(t),s=d.getElementsByTagName(t)[0];
-    g.src=BASE_URL+"/packs/js/sdk.js";
+(function(){
+  var BASE_URL="https://mooly.vn", TOKEN="FcbMSAWJmviBh2AD9z4SrBad";
+  var ready=false, pending=false, loading=false, ran=false, tries=0, failed=false;
+  window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light",locale:"vi"};
+  var ZALO='<a href="https://zalo.me/1430671238891943406" target="_blank" rel="noopener" style="color:#f3d9a0;font-weight:700">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926" style="color:#f3d9a0;font-weight:700">0708 117 926</a>';
+  function toast(msg){
+    var t=document.getElementById("gv-chat-toast");
+    if(!t){t=document.createElement("div");t.id="gv-chat-toast";
+      t.style.cssText="position:fixed;right:14px;top:14px;max-width:290px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;z-index:2147483647";
+      document.body.appendChild(t)}
+    t.innerHTML=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},7000);
+  }
+  function toggle(){
+    var c=window.$chatwoot;
+    if(c&&typeof c.toggle==="function"){try{c.toggle(c.isOpen===true?"close":"open");return true}catch(x){}}
+    return false;
+  }
+  window.addEventListener("chatwoot:ready",function(){
+    ready=true;failed=false;
+    if(pending){pending=false;try{window.$chatwoot.toggle("open")}catch(x){}}
+  });
+  window.addEventListener("chatwoot:error",function(){ready=false});
+  window.addEventListener("message",function(e){
+    if(e.data!=="gv-chat-toggle")return;
+    if(ready&&toggle())return;
+    if(failed){tries=0;failed=false;load();toast("Đang kết nối lại khung chat… Cần gấp thì "+ZALO+".");pending=true;return}
+    pending=true;
+    toast("Khung chat đang tải, sẽ tự mở khi sẵn sàng. Cần gấp thì "+ZALO+".");
+    load();
+  });
+  function retry(){
+    tries++;
+    if(tries<5){setTimeout(load,1500*tries)}
+    else{failed=true;pending=false;toast("Chưa kết nối được khung chat. Bạn vui lòng "+ZALO+" giúp mình nhé.")}
+  }
+  function load(){
+    if(loading||ran)return;
+    loading=true;
+    var g=document.createElement("script");
+    g.src=BASE_URL+"/packs/js/sdk.js"+(tries?"?r="+Date.now():"");
     g.async=true;
-    s.parentNode.insertBefore(g,s);
     g.onload=function(){
-      window.chatwootSDK.run({
-        websiteToken: "FcbMSAWJmviBh2AD9z4SrBad",
-        baseUrl: BASE_URL
-      });
+      loading=false;
+      try{window.chatwootSDK.run({websiteToken:TOKEN,baseUrl:BASE_URL});ran=true}
+      catch(x){if(g.parentNode)g.parentNode.removeChild(g);retry()}
     };
-  })(document,"script");
+    g.onerror=function(){loading=false;if(g.parentNode)g.parentNode.removeChild(g);retry()};
+    document.head.appendChild(g);
+  }
+  if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",load)}else{load()}
+})();
 </script>
 </body></html>
