@@ -1873,7 +1873,7 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
   function mark(){var c=cw();if(ready||(c&&c.hasLoaded))document.documentElement.classList.add("gv-ok")}
   window.addEventListener("chatwoot:ready",function(){ready=true;mark()});
   setInterval(mark,700);
-  window.addEventListener("message",function(e){if(e.data==="gv-chat-toggle")openChat(0)});
+  window.addEventListener("message",function(e){if(e.data==="gv-chat-toggle"){if(window.gvOpenReal)window.gvOpenReal();else openChat(0)}});
 })();
 </script>
 <!-- Trợ lý Givista (khung chat dự phòng khi Mooly chưa kết nối được) -->
@@ -1937,7 +1937,7 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
       if(it.go){var a=document.createElement("button");a.type="button";a.className="fb-act";a.textContent=it.b;a.onclick=function(){go(it.go)};b.appendChild(document.createElement("br"));b.appendChild(a)}
     },420);
   }
-  function ask(text,key){bubble(text,"me",true);if(key==="__real"){tryReal();return}reply(key||route(text))}
+  function ask(text,key){bubble(text,"me",true);if(key==="__real"){window.gvOpenReal();return}reply(key||route(text))}
   function build(){
     el=document.createElement("div");el.id="gvfb";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Trợ lý Givista");el.setAttribute("translate","no");el.className="notranslate";
     el.innerHTML='<div class="fb-h"><span class="fb-av">G</span><div><b>Trợ lý Givista</b><small>Tự kết nối nhân viên khi sẵn sàng · gợi ý nhanh bên dưới</small></div><button type="button" class="fb-x" aria-label="Đóng">×</button></div><div class="fb-m"></div><div class="fb-q"></div><form class="fb-f" autocomplete="off"><input type="text" maxlength="200" placeholder="Nhập câu hỏi của bạn…" aria-label="Nhập câu hỏi"><button type="submit">Gửi</button></form>';
@@ -1963,33 +1963,45 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
     if(x==="net"||x==="timeout")return"SDK đã tải được nhưng khung chat không mở. Nhiều khả năng <b>mã hộp thư (token) hoặc tên miền của trang chưa được Mooly cho phép</b>. Hãy kiểm tra token và danh sách tên miền cho phép của hộp thư trong Mooly.";
     return"Mooly không chấp nhận mã hộp thư hoặc tên miền này (mã "+x+"). Hãy kiểm tra token và danh sách tên miền cho phép của hộp thư trong Mooly.";
   }
-  function openReal(){document.documentElement.classList.add("gv-ok");close();try{window.$chatwoot.toggle("open")}catch(e){}}
-  function tryReal(){
-    if(linking)return;linking=true;
-    var b=bubble("Đang kết nối với nhân viên…","bot"),t0=Date.now(),tried=false,ended=false;
-    function fail(){
-      if(ended)return;ended=true;linking=false;
-      probe(function(x){b.innerHTML="Chưa kết nối được với nhân viên.<br>"+why(x)+'<br><span style="font:10px/1.4 monospace;opacity:.6;word-break:break-all">'+state()+" cfg:"+x+"</span><br><br>"+CONTACT;scroll()});
-    }
-    (function step(){
-      if(ended)return;
-      var c=window.$chatwoot;
-      if(c&&c.hasLoaded){ended=true;linking=false;b.textContent="Đã kết nối. Đang mở khung chat nhân viên…";setTimeout(openReal,300);return}
-      if(!tried&&Date.now()-t0>1200){
-        tried=true;
-        if(window.chatwootSDK){if(!c){try{window.chatwootSDK.run({websiteToken:cfg().t,baseUrl:cfg().b})}catch(e){}}}
-        else{var sc=document.createElement("script");sc.src=cfg().b+"/packs/js/sdk.js?r="+Date.now();sc.async=true;sc.onload=function(){try{window.chatwootSDK.run({websiteToken:cfg().t,baseUrl:cfg().b})}catch(e){}};sc.onerror=function(){window.gvSdkFail=true;fail()};document.head.appendChild(sc)}
-      }
-      if(Date.now()-t0>9000){fail();return}
-      setTimeout(step,500);
-    })();
+  var want=false,timer=0,startT=0,reinj=false,runTried=false,statusB=null;
+  function realReady(){var c=window.$chatwoot;return !!(c&&c.hasLoaded)}
+  function showReal(){document.documentElement.classList.add("gv-ok");var h=document.querySelector(".woot-widget-holder");if(h)h.style.removeProperty("display");try{window.$chatwoot.toggle("open")}catch(e){}}
+  function runSdk(){try{if(window.chatwootSDK&&!window.$chatwoot)window.chatwootSDK.run({websiteToken:cfg().t,baseUrl:cfg().b})}catch(e){}}
+  function stop(){if(timer){clearInterval(timer);timer=0}}
+  function fail(){
+    stop();want=false;var b=statusB||bubble("","bot");statusB=null;
+    probe(function(x){b.innerHTML="Chưa kết nối được với nhân viên.<br>"+why(x)+'<br><span style="font:10px/1.4 monospace;opacity:.6;word-break:break-all">'+state()+" cfg:"+x+"</span><br><br>"+CONTACT;scroll()});
   }
+  function pump(){
+    if(timer)return;
+    startT=Date.now();reinj=false;runTried=false;
+    if(!statusB)statusB=bubble("Đang kết nối với nhân viên…","bot");
+    timer=setInterval(function(){
+      var el=Date.now()-startT;
+      if(realReady()){
+        stop();var b=statusB;statusB=null;if(b)b.textContent="Đã kết nối. Đang mở khung chat nhân viên…";
+        if(want){want=false;setTimeout(function(){close();showReal()},250)}
+        return;
+      }
+      if(!window.chatwootSDK){
+        if(!reinj&&(window.gvSdkFail||el>12000)){reinj=true;var sc=document.createElement("script");sc.src=cfg().b+"/packs/js/sdk.js?r="+Date.now();sc.async=true;sc.onload=runSdk;sc.onerror=function(){window.gvSdkFail=true;fail()};document.head.appendChild(sc)}
+      }else if(!window.$chatwoot&&!runTried&&el>3000){runTried=true;runSdk()}
+      if(el>25000)fail();
+    },400);
+  }
+  window.gvOpenReal=function(){
+    var c=window.$chatwoot;
+    if(realReady()){
+      if(c.isOpen===true){try{c.toggle("close")}catch(e){}return}
+      close();showReal();return;
+    }
+    want=true;open();pump();
+  };
   function open(){
     if(!el)build();
     el.hidden=false;var t=document.getElementById("gv-chat-toast");if(t)t.style.display="none";
     if(!begun){begun=true;bubble(I.hello.t,"bot");if(location.hash.indexOf("chatdebug")>-1)probe(function(x){bubble("[chatdebug] "+state()+" cfg:"+x,"bot",true)})}
     setTimeout(function(){try{inp.focus()}catch(x){}},50);
-    if(!(window.$chatwoot&&window.$chatwoot.hasLoaded))tryReal();
   }
   function close(){if(el)el.hidden=true}
   window.gvFbOpen=open;window.gvFbClose=close;window.gvFbIsOpen=function(){return !!el&&!el.hidden};
