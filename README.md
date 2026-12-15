@@ -1915,33 +1915,71 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
   /* ================= PHẦN 2: khung nhắn tin tự dựng (API widget của Mooly) ================= */
   var box=document.getElementById("gvchat"),list=document.getElementById("gvch-m"),inp=document.getElementById("gvch-i"),
       form=document.getElementById("gvch-f"),btn=document.getElementById("gvch-s");
-  var W=(PROXY_URL||BASE_URL)+"/api/v1/widget", Q="?website_token="+encodeURIComponent(TOKEN)+"&locale=vi";
-  var tok=ls("gv_wtok2"),seen={},poll=null,sending=false,typingEl=null,typingTimer=null,greeted=false;
+  /* Chatwoot Web Widget session: cw_conversation lấy từ GET /widgets.json.
+     Không dùng /api/v1/widget/config vì endpoint đó không phải bước khởi tạo
+     phiên chuẩn của Website Widget. */
+  var seen={},poll=null,sending=false,typingEl=null,typingTimer=null,greeted=false;
+  try{localStorage.removeItem("gv_wtok2")}catch(x){}
+  var tok=ls("gv_cwconv_v1");
+  function widgetQuery(){
+    return "?website_token="+encodeURIComponent(TOKEN)+"&locale=vi"+(tok?"&cw_conversation="+encodeURIComponent(tok):"");
+  }
   var ZALO='<a href="https://zalo.me/1430671238891943406" target="_blank" rel="noopener">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926">0708 117 926</a>';
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function link(s){return esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
   function add(cls,html){var d=document.createElement("div");d.className="b "+cls;d.innerHTML=html;list.appendChild(d);list.scrollTop=list.scrollHeight;return d}
   function showTyping(){hideTyping();typingEl=document.createElement("div");typingEl.className="typ";typingEl.textContent="Givista đang trả lời…";list.appendChild(typingEl);list.scrollTop=list.scrollHeight;clearTimeout(typingTimer);typingTimer=setTimeout(hideTyping,25000)}
   function hideTyping(){clearTimeout(typingTimer);if(typingEl&&typingEl.parentNode)typingEl.parentNode.removeChild(typingEl);typingEl=null}
+  var good=null;
   function wreq(method,path,body){
-    var h={"Content-Type":"application/json"};if(tok)h["X-Auth-Token"]=tok;
-    var step=method+" /api/v1/widget"+path;
-    return fetch(W+path+Q,{method:method,headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){
-      if(!r.ok){var er=new Error("HTTP "+r.status);er.step=step;return r.text().then(function(t){er.body=(t||"").slice(0,140);throw er},function(){throw er})}
-      return r.json();
-    },function(e){e.step=step;throw e});
+    var h={'Content-Type':'application/json'};
+    if(tok)h['X-Auth-Token']=tok;
+    var step=method+' '+path, bases=[];
+    if(good)bases.push(good);
+    if(PROXY_URL&&bases.indexOf(PROXY_URL)<0)bases.push(PROXY_URL);
+    if(bases.indexOf(BASE_URL)<0)bases.push(BASE_URL);
+    var lastErr=null;
+    function tryAt(i){
+      if(i>=bases.length)throw lastErr;
+      var b=bases[i],q=widgetQuery();
+      return fetch(b+path+q,{method:method,headers:h,body:body?JSON.stringify(body):undefined})
+        .then(function(r){return r.text().then(function(t){
+          if(!r.ok){var er=new Error('HTTP '+r.status);er.step=step;er.body=(t||'').slice(0,180);throw er}
+          var j;try{j=JSON.parse(t)}catch(x){var e2=new Error('Phản hồi không phải JSON');e2.step=step;e2.body=(t||'').slice(0,180);throw e2}
+          good=b;return j;
+        })})
+        .catch(function(e){e.step=e.step||step;lastErr=e;if(e&&e.message&&/^HTTP 40[13]/.test(e.message))throw e;return tryAt(i+1)});
+    }
+    return tryAt(0);
+  }
+  function pickTok(c){
+    if(!c)return null;
+    var a=[c.token,c.data&&c.data.token,c.payload&&c.payload.token,
+      c.auth_token,c.contact&&c.contact.auth_token,c.data&&c.data.auth_token];
+    for(var i=0;i<a.length;i++)if(typeof a[i]==='string'&&a[i])return a[i];
+    return null;
   }
   function ensureTok(){
     if(tok)return Promise.resolve();
-    return wreq("POST","/config",{}).then(function(c){
-      tok=c&&(c.auth_token||(c.contact&&c.contact.auth_token));
-      if(!tok)throw Object.assign(new Error("Mooly không trả về auth_token"),{step:"POST /api/v1/widget/config"});
-      ls("gv_wtok2",tok);
+    return wreq('GET','/widgets.json').then(function(c){
+      tok=pickTok(c);
+      if(!tok){var er=new Error('Mooly không trả về token phiên chat từ /widgets.json');er.step='GET /widgets.json';er.body=JSON.stringify(c).slice(0,180);throw er}
+      ls('gv_cwconv_v1',tok);
+    });
+  }
+  function postVisitorMessage(text){
+    function post(){return wreq('POST','/api/v1/widget/messages',{message:{content:text,timestamp:new Date().toString(),referer_url:location.href}})}
+    return ensureTok().then(post).catch(function(e){
+      if(e&&/HTTP 40[13]/.test(e.message||'')){
+        tok=null;ls('gv_cwconv_v1',null);
+        return ensureTok().then(post);
+      }
+      throw e;
     });
   }
   function fetchMsgs(){
     if(!tok||sending)return;
-    wreq("GET","/messages").then(function(res){
+    wreq("GET","/api/v1/widget/messages").then(function(res){
       var arr=Array.isArray(res)?res:(res&&(res.payload||res.messages))||[];
       arr.sort(function(a,b){return a.id-b.id});
       arr.forEach(function(m){
@@ -1950,7 +1988,7 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
         if(m.message_type===1){hideTyping();add("bot",link(txt))}
         else if(m.message_type===0&&!m._mine){add("me",link(txt))}
       });
-    }).catch(function(e){if(e&&/HTTP 40[13]/.test(e.message)){tok=null;ls("gv_wtok2",null)}});
+    }).catch(function(e){if(e&&/HTTP 40[13]/.test(e.message)){tok=null;ls("gv_cwconv_v1",null)}});
   }
   function startPoll(){stopPoll();poll=setInterval(fetchMsgs,3000)}
   function stopPoll(){if(poll){clearInterval(poll);poll=null}}
@@ -1965,12 +2003,10 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
   function send(text){
     if(sending)return;sending=true;btn.disabled=true;
     var bubble=add("me",link(text));
-    ensureTok().then(function(){
-      return wreq("POST","/messages",{message:{content:text,timestamp:new Date().toString(),referer_url:location.href}});
-    }).then(function(m){if(m&&m.id)seen[m.id]=1;showTyping()})
+    postVisitorMessage(text).then(function(m){if(m&&m.id)seen[m.id]=1;showTyping()})
     .catch(function(e){
       try{console.warn("[Givista chat]",e)}catch(x){}
-      if(e&&/HTTP 40[13]/.test(e.message)){tok=null;ls("gv_wtok2",null)}
+      if(e&&/HTTP 40[13]/.test(e.message)){tok=null;ls("gv_cwconv_v1",null)}
       bubble.style.opacity=".55";
       var dt=(e&&e.message||"lỗi")+(e&&e.step?" · "+e.step:"")+(e&&e.body?" · "+e.body:"");
       var el=add("sys","Chưa gửi được tin nhắn. Bạn "+ZALO+" giúp mình nhé.<br><small style=\"opacity:.75\">Mã lỗi: "+esc(dt)+" · tên miền: "+esc(location.hostname||"file")+"</small>");
