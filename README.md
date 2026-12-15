@@ -1834,7 +1834,7 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 (function(){
   'use strict';
   var BASE_URL='https://mooly.vn';
-  var WEBSITE_TOKEN='bk3RthCuzcotKQ4HdqNPXxum';
+  var WEBSITE_TOKEN='J6rmv8tkZyshHzdmphh8ALF7';
   var ZALO='https://zalo.me/1430671238891943406';
   var started=false, loading=false, ready=false, pendingOpen=false, idx=0, rounds=0, probeState='chưa kiểm tra';
   window.chatwootSettings={position:'right',type:'standard',darkMode:'light',locale:'vi',hideMessageBubble:false};
