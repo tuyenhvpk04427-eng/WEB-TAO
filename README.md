@@ -1865,7 +1865,7 @@ html:not(.gv-native-ok) .woot--bubble-holder{display:none!important}
 (function(){
   var BASE_URL="https://mooly.vn", TOKEN="bk3RthCuzcotKQ4HdqNPXxum";
   /* Nếu trình duyệt bị chặn gọi thẳng Mooly (lỗi "Failed to fetch"), dán địa chỉ Cloudflare Worker vào đây, ví dụ "https://givista-chat.ten-ban.workers.dev" (xem file cloudflare-worker-mooly-proxy.js). Để trống = gọi thẳng mooly.vn. */
-  var PROXY_URL="";
+  var PROXY_URL="https://givista.hvt19207.workers.dev";
   window.chatwootSettings={position:"right",type:"standard",darkMode:"light",locale:"vi"};
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(x){return null}}
 
