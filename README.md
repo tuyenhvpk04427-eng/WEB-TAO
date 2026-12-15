@@ -1857,7 +1857,7 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
   window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light",locale:"vi"};
   var fb=document.getElementById("gvfb"),diag=document.getElementById("gvfb-diag");
   function holder(){return document.querySelector(".woot-widget-holder")}
-  function visible(){var h=holder();return !!(h&&!h.classList.contains("woot--hide")&&h.offsetHeight>50&&h.offsetWidth>50&&getComputedStyle(h).visibility!=="hidden")}
+  function visible(){var h=holder();if(h&&h.classList.contains("gv-dead"))return false;return !!(h&&!h.classList.contains("woot--hide")&&h.offsetHeight>50&&h.offsetWidth>50&&getComputedStyle(h).visibility!=="hidden")}
   function info(){
     var h=holder(),f=h&&h.querySelector("iframe");
     return "Chẩn đoán: "+(why||"không rõ")+" · tên miền: "+(location.hostname||"file/máy cục bộ")+" · SDK: "+(window.chatwootSDK?"đã tải":"chưa tải")+" · $chatwoot: "+(window.$chatwoot?"có":"không")+" · khung chat: "+(h?(f?"có iframe":"có holder, thiếu iframe"):"chưa tạo");
@@ -1898,7 +1898,16 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
   function tryOpen(n){
     try{window.$chatwoot.toggle("open")}catch(x){why="toggle lỗi: "+(x&&x.message)}
     setTimeout(function(){
-      if(visible()){busy=false;clearTimeout(busyT);untoast();hideFallback();return}
+      if(visible()){
+        var t0=Date.now();
+        (function chk(){
+          if(widgetReady()){busy=false;clearTimeout(busyT);untoast();hideFallback();return}
+          if(Date.now()-t0<8000)return setTimeout(chk,300);
+          try{window.$chatwoot.toggle("close")}catch(x){}
+          var hh=holder();if(hh)hh.classList.add("woot--hide");
+          showFallback("khung chat Mooly mở ra nhưng nội dung không tải được (trống) — thường do Mooly chưa cho phép tên miền/địa chỉ này"+(location.protocol==="file:"?", và trang đang mở trực tiếp từ file trên máy (file://)":""));
+        })();
+        return}
       if(n<3)return tryOpen(n+1);
       var h=holder();
       showFallback(h?"khung chat Mooly được tạo nhưng không hiển thị (có thể bị chặn bởi cài đặt tên miền trong Mooly)":"SDK chạy nhưng không tạo được khung chat (kiểm tra mã websiteToken và tên miền được phép trong Mooly)");
@@ -1916,7 +1925,10 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
     });
   }
   window.addEventListener("chatwoot:ready",function(){try{window.$chatwoot.toggleBubbleVisibility("hide")}catch(x){}});
-  window.addEventListener("message",function(e){if(e.data==="gv-chat-toggle")openChat()});
+  var gotMsg=false;
+  window.addEventListener("message",function(e){if(e.data==="gv-chat-toggle"){openChat();return}if(e.origin===BASE_URL)gotMsg=true});
+  window.addEventListener("chatwoot:ready",function(){gotMsg=true});
+  function widgetReady(){var c=window.$chatwoot;return gotMsg||!!(c&&c.hasLoaded)}
   document.getElementById("gvfb-x").addEventListener("click",hideFallback);
   document.getElementById("gvfb-retry").addEventListener("click",function(){hideFallback();tries=0;failed=false;why="";openChat()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")hideFallback()});
