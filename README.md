@@ -1835,49 +1835,103 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
   'use strict';
   var BASE_URL='https://mooly.vn';
   var WEBSITE_TOKEN='bk3RthCuzcotKQ4HdqNPXxum';
-  var started=false, loading=false, attempts=0;
-  window.chatwootSettings={position:'right',type:'standard',darkMode:'light',locale:'vi'};
+  var ZALO='https://zalo.me/1430671238891943406';
+  var started=false, loading=false, ready=false, pendingOpen=false, idx=0, rounds=0, probeState='chưa kiểm tra';
+  window.chatwootSettings={position:'right',type:'standard',darkMode:'light',locale:'vi',hideMessageBubble:false};
+
+  /* Thử lần lượt nhiều cách tải SDK: mặc định -> không gửi referrer -> chống cache -> www */
+  function sources(){
+    var p='/packs/js/sdk.js';
+    return [
+      {u:BASE_URL+p},
+      {u:BASE_URL+p,r:'no-referrer'},
+      {u:BASE_URL+p+'?_='+Date.now(),r:'no-referrer'},
+      {u:'https://www.mooly.vn'+p,r:'no-referrer'}
+    ];
+  }
+  /* Phân biệt: mạng/trình duyệt chặn mooly.vn, hay máy chủ Mooly từ chối */
+  function probe(){
+    try{
+      fetch(BASE_URL+'/packs/js/sdk.js',{mode:'no-cors',cache:'no-store'}).then(
+        function(){probeState='mooly.vn truy cập được nhưng máy chủ từ chối nạp SDK (403/chặn tên miền)'},
+        function(){probeState='trình duyệt/mạng không truy cập được mooly.vn (chặn mạng, DNS hoặc tiện ích chặn quảng cáo)'}
+      ).then(function(){console.warn('[Givista] Chẩn đoán: '+probeState)});
+    }catch(e){probeState='không kiểm tra được'}
+  }
 
   function openMooly(){
-    if(window.$chatwoot && typeof window.$chatwoot.toggle==='function'){
-      try{window.$chatwoot.toggle('open');return true}catch(e){}
-    }
-    return false;
+    var c=window.$chatwoot;
+    if(!(ready||(c&&c.hasLoaded)) || !c || typeof c.toggle!=='function'){pendingOpen=true;return false}
+    try{c.toggle('open');pendingOpen=false;return true}
+    catch(err){console.error('[Givista] Không mở được khung chat Mooly:',err);pendingOpen=true;return false}
   }
+
   function loadMooly(){
-    if(started||loading||attempts>=3)return;
-    loading=true;
-    var script=document.createElement('script');
-    script.src=BASE_URL+'/packs/js/sdk.js';
-    script.async=true;
-    script.onload=function(){
+    if(started||loading)return;
+    var list=sources();
+    if(idx>=list.length){
+      idx=0;rounds++;probe();
+      if(rounds<4)setTimeout(loadMooly,15000*rounds);
+      return;
+    }
+    var c=list[idx];loading=true;
+    var s=document.createElement('script');
+    s.src=c.u;s.async=true;if(c.r)s.referrerPolicy=c.r;
+    s.onload=function(){
       loading=false;
       if(!window.chatwootSDK||typeof window.chatwootSDK.run!=='function'){
-        console.error('[Givista] Mooly SDK không khởi tạo được.');return;
+        console.warn('[Givista] SDK tải về nhưng không có chatwootSDK.run, thử cách khác.');
+        s.remove();idx++;setTimeout(loadMooly,300);return;
       }
       try{
         window.chatwootSDK.run({websiteToken:WEBSITE_TOKEN,baseUrl:BASE_URL});
         started=true;
-        console.info('[Givista] Đã nạp SDK Mooly trực tiếp.');
-      }catch(err){console.error('[Givista] Lỗi khởi tạo Mooly SDK:',err);}
+        console.info('[Givista] Đã khởi tạo SDK Mooly (cách '+(idx+1)+').');
+      }catch(err){
+        console.error('[Givista] Lỗi khởi tạo Mooly SDK:',err);
+        s.remove();idx++;setTimeout(loadMooly,600);
+      }
     };
-    script.onerror=function(){
-      loading=false;attempts++;
-      console.error('[Givista] Không tải được SDK từ mooly.vn.');
-      if(attempts<3)setTimeout(loadMooly,1500*attempts);
+    s.onerror=function(){
+      loading=false;s.remove();
+      console.warn('[Givista] Không tải được SDK (cách '+(idx+1)+'/'+list.length+'): '+c.u);
+      idx++;setTimeout(loadMooly,600);
     };
-    document.head.appendChild(script);
+    document.head.appendChild(s);
+  }
+
+  /* Thông báo cho khách khi bấm chat mà Mooly chưa sẵn sàng */
+  function notice(){
+    var t=document.getElementById('gv-chat-toast');
+    if(!t){
+      t=document.createElement('div');t.id='gv-chat-toast';
+      t.style.cssText='position:fixed;right:14px;bottom:210px;max-width:280px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;box-shadow:0 6px 18px #0005;z-index:2147483647';
+      document.body.appendChild(t);
+    }
+    var dbg=location.hash.indexOf('chatdebug')>-1?'<div style="margin-top:8px;font:10px/1.3 monospace;opacity:.6;word-break:break-all">'+probeState+' | sdk:'+(window.chatwootSDK?1:0)+' started:'+(started?1:0)+' ready:'+(ready?1:0)+'</div>':'';
+    t.innerHTML='Khung chat đang tạm thời chưa kết nối được. Bạn vui lòng <a href="'+ZALO+'" target="_blank" rel="noopener" style="color:#f3d9a0;font-weight:700">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926" style="color:#f3d9a0;font-weight:700">0708 117 926</a> giúp mình nhé.'+dbg;
+    t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},12000);
   }
 
   window.addEventListener('chatwoot:ready',function(){
+    ready=true;
     console.info('[Givista] Mooly đã sẵn sàng nhận tin nhắn.');
+    if(pendingOpen)setTimeout(openMooly,100);
   });
-  // Nút chat Givista ở iframe gửi sự kiện này lên trang cha.
+  window.addEventListener('chatwoot:error',function(event){
+    console.error('[Givista] Mooly báo lỗi widget:',event.detail||event);
+  });
+
+  /* Nút G nằm trong iframe; chuyển yêu cầu mở khung chat về trang cha */
   window.addEventListener('message',function(event){
-    if(event.data==='gv-chat-toggle'){
-      if(!openMooly())console.warn('[Givista] Mooly chưa sẵn sàng; kiểm tra cấu hình website token/tên miền trong Mooly.');
-    }
+    var app=document.getElementById('gvapp');
+    if(!app||event.source!==app.contentWindow||event.data!=='gv-chat-toggle')return;
+    if(openMooly())return;
+    pendingOpen=true;
+    if(!started&&!loading){idx=0;rounds=0;loadMooly()}
+    setTimeout(function(){var c=window.$chatwoot;if(!(ready||(c&&c.hasLoaded)))notice()},3500);
   });
+
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadMooly);
   else loadMooly();
 })();
