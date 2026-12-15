@@ -1834,22 +1834,28 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
     try{fetch(BASE+"/api/v1/widget/config?website_token="+TOKEN+"&locale=vi",{method:"POST"}).then(function(r){fin(r.status)}).catch(function(e){fin("loi-mang")})}catch(e){fin("n/a")}
     setTimeout(function(){fin("timeout")},3000);
   }
+  var ZALO="https://zalo.me/1430671238891943406",WIDGET=BASE+"/widget?website_token="+TOKEN+"&locale=vi";
   function toast(){
     var t=document.getElementById("gv-chat-toast");
     if(!t){t=document.createElement("div");t.id="gv-chat-toast";
-      t.style.cssText="position:fixed;right:14px;bottom:210px;max-width:280px;background:#12183a;color:#fff;font:13px/1.45 system-ui,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px #0005;z-index:2147483647";
+      t.style.cssText="position:fixed;right:14px;bottom:210px;max-width:290px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;box-shadow:0 6px 18px #0005;z-index:2147483647";
       document.body.appendChild(t)}
-    t.innerHTML="Khung chat đang tạm thời chưa kết nối được. Bạn vui lòng nhắn Zalo giúp mình nhé.<div id=\"gv-chat-diag\" style=\"margin-top:6px;font:10px/1.3 monospace;opacity:.6;word-break:break-all\">đang kiểm tra…</div>";
+    var lk="display:inline-block;margin:8px 8px 0 0;padding:8px 14px;border-radius:999px;font-weight:600;text-decoration:none;color:#fff;background:#001b72;border:1px solid #b98a3e";
+    t.innerHTML="Khung chat trên trang đang chưa tải được. Bạn chọn một cách liên hệ bên dưới nhé:<br>"+
+      "<a href=\""+WIDGET+"\" target=\"_blank\" rel=\"noopener\" style=\""+lk+"\">Mở chat ở cửa sổ mới</a>"+
+      "<a href=\""+ZALO+"\" target=\"_blank\" rel=\"noopener\" style=\""+lk+"\">Nhắn Zalo</a>"+
+      "<div id=\"gv-chat-diag\" style=\"margin-top:8px;font:10px/1.3 monospace;opacity:.55;word-break:break-all\">đang kiểm tra…</div>";
     t.style.display="block";
     diag(function(x){var d=document.getElementById("gv-chat-diag");if(d)d.textContent=x});
-    clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},12000);
+    clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},25000);
   }
+  function failed(){var c=cw();try{if(c&&isOpen())c.toggle("close")}catch(x){}toast()}
   function openChat(tries){
     var c=cw();
     if(c&&typeof c.toggle==="function"){
       var was=isOpen();
       try{c.toggle(was?"close":"open")}catch(x){}
-      if(!was)setTimeout(function(){if(!isOpen())toast()},2500);
+      if(!was)setTimeout(function(){var k=cw();if(!(k&&k.hasLoaded))failed()},4000);
     }else if(tries<8){setTimeout(function(){openChat(tries+1)},500)}else{toast()}
   }
   window.addEventListener("chatwoot:ready",function(){ready=true});
