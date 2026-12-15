@@ -1825,186 +1825,40 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 </script>
 <!-- ===== Chatbot Mooly ===== -->
 <style>
-.woot-widget-holder{z-index:2147483646!important;background:#fff!important;border-radius:16px!important;overflow:hidden}
-.woot--bubble-holder{z-index:2147483646!important}
-.woot-widget-holder iframe{position:relative;z-index:1}
-html:not(.gv-ok) .woot-widget-holder{display:none!important}
+.woot-widget-holder,.woot--bubble-holder{z-index:2147483647!important}
+.woot-widget-holder{border-radius:16px!important;overflow:hidden}
 @media(min-width:668px){.woot-widget-holder{right:14px!important;bottom:210px!important;height:calc(100% - 230px)!important;max-height:590px!important}}
 </style>
-<!-- Cài đặt + nút "Chat" (nằm cạnh Zalo) điều khiển khung chat Mooly -->
 <script>
 (function(){
-  var TOKEN="FcbMSAWJmviBh2AD9z4SrBad",BASE="https://mooly.vn",ZALO="https://zalo.me/1430671238891943406",ready=false;
-  window.gvChatCfg={t:TOKEN,b:BASE};
+  var TOKEN="FcbMSAWJmviBh2AD9z4SrBad",BASE="https://mooly.vn",ZALO="https://zalo.me/1430671238891943406";
   window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
-  function cw(){return window.$chatwoot}
-  function holder(){return document.querySelector(".woot-widget-holder")}
-  function isOpen(){var c=cw();if(c&&typeof c.isOpen==="boolean")return c.isOpen;var h=holder();return !!h&&!h.classList.contains("woot--hide")&&h.offsetHeight>0}
+  var box=null,timer=0;
+  function msg(html,ms){
+    if(!box){box=document.createElement("div");box.id="gv-chat-toast";
+      box.style.cssText="position:fixed;right:14px;bottom:210px;max-width:290px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;box-shadow:0 6px 18px #0005;z-index:2147483647";
+      document.body.appendChild(box)}
+    box.innerHTML=html;box.style.display="block";clearTimeout(timer);
+    if(ms)timer=setTimeout(function(){box.style.display="none"},ms);
+  }
+  function hide(){if(box)box.style.display="none"}
   function diag(cb){
-    var c=cw(),o="host:"+location.host+" sdk:"+(window.chatwootSDK?1:0)+" cw:"+(c?1:0)+" loaded:"+(c&&c.hasLoaded?1:0)+" ready:"+(ready?1:0)+" khung:"+(holder()?1:0);
-    var done=false;function fin(x){if(done)return;done=true;cb(o+" cfg:"+x)}
+    var c=window.$chatwoot,o="host:"+location.host+" sdk:"+(window.chatwootSDK?1:0)+" widget:"+(c?1:0)+" loaded:"+(c&&c.hasLoaded?1:0),done=false;
+    function fin(x){if(done)return;done=true;cb(o+" cfg:"+x)}
     try{fetch(BASE+"/api/v1/widget/config?website_token="+TOKEN+"&locale=vi",{method:"POST"}).then(function(r){fin(r.status)}).catch(function(){fin("loi-mang")})}catch(e){fin("n/a")}
-    setTimeout(function(){fin("timeout")},3000);
-  }
-  function toast(){
-    if(window.gvFbOpen){window.gvFbOpen();return}
-    var t=document.getElementById("gv-chat-toast");
-    if(!t){t=document.createElement("div");t.id="gv-chat-toast";
-      t.style.cssText="position:fixed;right:14px;bottom:210px;max-width:280px;background:#12183a;color:#fff;font:13px/1.5 system-ui,sans-serif;padding:12px 14px;border-radius:14px;box-shadow:0 6px 18px #0005;z-index:2147483647";
-      document.body.appendChild(t)}
-    t.innerHTML="Khung chat đang tạm thời chưa kết nối được. Bạn vui lòng <a href=\""+ZALO+"\" target=\"_blank\" rel=\"noopener\" style=\"color:#f3d9a0;font-weight:700\">nhắn Zalo</a> hoặc gọi <a href=\"tel:0708117926\" style=\"color:#f3d9a0;font-weight:700\">0708 117 926</a> giúp mình nhé."+
-      (location.hash.indexOf("chatdebug")>-1?"<div id=\"gv-chat-diag\" style=\"margin-top:8px;font:10px/1.3 monospace;opacity:.6;word-break:break-all\">đang kiểm tra…</div>":"");
-    t.style.display="block";
-    if(location.hash.indexOf("chatdebug")>-1)diag(function(x){var d=document.getElementById("gv-chat-diag");if(d)d.textContent=x});
-    clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},12000);
-  }
-  function failed(){var c=cw();try{if(c&&isOpen())c.toggle("close")}catch(x){}var h=holder();if(h)h.style.setProperty("display","none","important");toast()}
-  function openChat(tries){
-    var c=cw();
-    if(window.gvFbIsOpen&&window.gvFbIsOpen()){window.gvFbClose();return}
-    if(window.gvSdkFail&&!c){toast();return}
-    var hh=holder();if(hh)hh.style.removeProperty("display");
-    if(c&&typeof c.toggle==="function"){
-      var was=isOpen();
-      try{c.toggle(was?"close":"open")}catch(x){}
-      if(!was)setTimeout(function(){var k=cw();if(!(k&&k.hasLoaded))failed()},9000);
-    }else if(tries<16){setTimeout(function(){openChat(tries+1)},500)}else{toast()}
-  }
-  function mark(){var c=cw();if(ready||(c&&c.hasLoaded))document.documentElement.classList.add("gv-ok")}
-  window.addEventListener("chatwoot:ready",function(){ready=true;mark()});
-  setInterval(mark,700);
-  window.addEventListener("message",function(e){if(e.data==="gv-chat-toggle"){if(window.gvOpenReal)window.gvOpenReal();else openChat(0)}});
-})();
-</script>
-<!-- Trợ lý Givista (khung chat dự phòng khi Mooly chưa kết nối được) -->
-<style>
-#gvfb{position:fixed;right:14px;bottom:210px;width:340px;max-width:calc(100vw - 20px);height:min(540px,calc(100vh - 230px));display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden;z-index:2147483646;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#15204b}
-#gvfb[hidden]{display:none}
-#gvfb .fb-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#12183a;color:#fff}
-#gvfb .fb-av{width:34px;height:34px;border-radius:50%;background:#b98a3e;color:#12183a;font-weight:800;display:grid;place-items:center;flex:none}
-#gvfb .fb-h b{display:block;font-size:14px}
-#gvfb .fb-h small{display:block;font-size:11px;opacity:.7;line-height:1.3}
-#gvfb .fb-x{margin-left:auto;border:0;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
-#gvfb .fb-m{flex:1;overflow:auto;padding:14px;background:#f6f3ec;display:flex;flex-direction:column;gap:8px}
-#gvfb .fb-b{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.55;word-wrap:break-word}
-#gvfb .fb-b.bot{background:#fff;border:1px solid #e8e1d0;align-self:flex-start;border-bottom-left-radius:4px}
-#gvfb .fb-b.me{background:#a8120f;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-#gvfb .fb-b a{color:#a8120f;font-weight:700}
-#gvfb .fb-act{display:inline-block;margin-top:8px;border:0;background:#a8120f;color:#fff;border-radius:99px;padding:7px 14px;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
-#gvfb .fb-dots{align-self:flex-start;color:#98712f;font-size:18px;letter-spacing:2px;padding:0 6px}
-#gvfb .fb-q{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#f6f3ec;border-top:1px solid #ebe5d6}
-#gvfb .fb-q button{border:1px solid #dfd0b1;background:#fff;color:#6b4b1e;border-radius:99px;padding:6px 11px;font:600 11.5px/1 inherit;font-family:inherit;cursor:pointer}
-#gvfb .fb-q button:hover{background:#a8120f;border-color:#a8120f;color:#fff}
-#gvfb .fb-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #ebe5d6;background:#fff}
-#gvfb .fb-f input{flex:1;min-width:0;border:1px solid #dcd5c3;border-radius:99px;padding:9px 14px;font:13px system-ui,sans-serif;outline:none}
-#gvfb .fb-f input:focus{border-color:#a8120f}
-#gvfb .fb-f button{border:0;background:#12183a;color:#fff;border-radius:99px;padding:0 16px;font:700 12px/1 system-ui,sans-serif;cursor:pointer}
-@media(max-width:667px){#gvfb{left:10px;right:10px;width:auto;bottom:200px}}
-</style>
-<script>
-(function(){
-  var ZALO="https://zalo.me/1430671238891943406",el=null,msgs,inp,begun=false,wait=0,linking=false;
-  window.gvSdkFail=false;
-  window.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"&&/mooly\.vn/.test(t.src||""))window.gvSdkFail=true},true);
-  document.addEventListener("securitypolicyviolation",function(e){if(/mooly\.vn/.test(e.blockedURI||""))window.gvSdkFail=true});
-  function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d")}
-  var CONTACT='Bạn có thể liên hệ trực tiếp:<br>• Báo giá doanh nghiệp: <a href="tel:0708117926">0708 117 926</a><br>• Tư vấn đặt hàng: <a href="tel:0969117926">0969 117 926</a><br>• <a href="'+ZALO+'" target="_blank" rel="noopener">Nhắn Zalo Givista</a><br>• 169B Thích Quảng Đức, P. Đức Nhuận, TP.HCM';
-  var I={
-    hello:{t:"Xin chào! Mình là trợ lý Givista. Bạn muốn xem gợi ý quà tặng, catalogue hay nhận báo giá?"},
-    advisor:{t:"Công cụ <b>Gợi ý quà tặng</b> đề xuất 3 hướng quà kèm hình sản phẩm theo dịp tặng, người nhận, số lượng và ngân sách.",go:{tab:"advisor"},b:"Mở Gợi ý quà tặng"},
-    studio:{t:"Ở <b>3D Gift Studio</b> bạn xoay mô hình bộ quà Tết 3D, hoặc đổi màu hộp, tên và logo doanh nghiệp ở chế độ hộp tùy chỉnh.",go:{tab:"studio"},b:"Mở 3D Gift Studio"},
-    budget:{t:"<b>Budget Optimizer</b> giúp bạn tính và cân đối ngân sách quà tặng theo số lượng.",go:{tab:"budget"},b:"Mở Budget Optimizer"},
-    journey:{t:"<b>Quy trình 9 bước</b> mô tả cách Givista làm việc với doanh nghiệp từ lúc nhận nhu cầu.",go:{tab:"journey"},b:"Xem quy trình"},
-    catalog:{t:"<b>Catalogue Tết Đinh Mùi 2027</b> lật trang như một cuốn sách, có mẫu hộp, cấu hình quà và giá tham khảo.",go:{catalog:1},b:"Mở catalogue"},
-    quote:{t:"Giá phụ thuộc mẫu hộp, thành phần và số lượng. Bạn gửi form để nhận báo giá: Givista có <b>thiết kế &amp; in logo miễn phí</b>, <b>báo giá trọn gói, đủ chứng từ VAT</b> và giao đến từng địa chỉ trên toàn quốc.",go:{sel:"contact"},b:"Đến form báo giá"},
-    ship:{t:"Theo thông tin trên trang, Givista giao đến từng địa chỉ trên toàn quốc. Thời gian và phí giao cụ thể bạn vui lòng hỏi nhân viên nhé.<br><br>"+CONTACT},
-    contact:{t:CONTACT},
-    other:{t:"Mình chưa có thông tin chính xác cho câu này, nên không dám trả lời bừa. Bạn hỏi nhân viên để được hỗ trợ nhé.<br><br>"+CONTACT}
-  };
-  var RULES=[["hello",/\b(xin chao|chao|hello|hi|alo)\b/],["quote",/bao gia|gia ca|chiet khau|bao nhieu|dat hang|mua|vat|hoa don/],["catalog",/catalog|danh muc|mau hop|san pham|bang gia/],["studio",/3d|logo|tuy chinh|thiet ke|in an|mau hop|ten cong ty/],["budget",/ngan sach|budget|chi phi/],["journey",/quy trinh|buoc|lam viec/],["advisor",/goi y|tu van qua|chon qua|qua tet|qua tang|dip/],["ship",/giao|van chuyen|ship|thoi gian/],["contact",/lien he|hotline|zalo|sdt|so dien thoai|goi dien|dia chi|email|nhan vien/]];
-  function route(t){var n=norm(t);for(var i=0;i<RULES.length;i++)if(RULES[i][1].test(n))return RULES[i][0];return"other"}
-  window.gvFbRoute=route;
-  function scroll(){msgs.scrollTop=msgs.scrollHeight}
-  function bubble(html,who,txt){var b=document.createElement("div");b.className="fb-b "+who;if(txt)b.textContent=html;else b.innerHTML=html;msgs.appendChild(b);scroll();return b}
-  function go(g){
-    var f=document.getElementById("gvapp");if(f&&f.contentWindow)f.contentWindow.postMessage({gvGo:g},"*");
-    if(window.innerWidth<=667)close();
-  }
-  function reply(key){
-    var d=document.createElement("div");d.className="fb-dots";d.textContent="• • •";msgs.appendChild(d);scroll();
-    setTimeout(function(){
-      d.remove();var it=I[key]||I.other,b=bubble(it.t,"bot");
-      if(it.go){var a=document.createElement("button");a.type="button";a.className="fb-act";a.textContent=it.b;a.onclick=function(){go(it.go)};b.appendChild(document.createElement("br"));b.appendChild(a)}
-    },420);
-  }
-  function ask(text,key){bubble(text,"me",true);if(key==="__real"){window.gvOpenReal();return}reply(key||route(text))}
-  function build(){
-    el=document.createElement("div");el.id="gvfb";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Trợ lý Givista");el.setAttribute("translate","no");el.className="notranslate";
-    el.innerHTML='<div class="fb-h"><span class="fb-av">G</span><div><b>Trợ lý Givista</b><small>Tự kết nối nhân viên khi sẵn sàng · gợi ý nhanh bên dưới</small></div><button type="button" class="fb-x" aria-label="Đóng">×</button></div><div class="fb-m"></div><div class="fb-q"></div><form class="fb-f" autocomplete="off"><input type="text" maxlength="200" placeholder="Nhập câu hỏi của bạn…" aria-label="Nhập câu hỏi"><button type="submit">Gửi</button></form>';
-    document.body.appendChild(el);
-    msgs=el.querySelector(".fb-m");inp=el.querySelector("input");
-    var chips=[["Gợi ý quà tặng","advisor"],["Xem catalogue","catalog"],["Mô hình 3D","studio"],["Nhận báo giá","quote"],["Liên hệ nhanh","contact"],["Chat với nhân viên","__real"]],q=el.querySelector(".fb-q");
-    chips.forEach(function(c){var b=document.createElement("button");b.type="button";b.textContent=c[0];b.onclick=function(){ask(c[0],c[1])};q.appendChild(b)});
-    el.querySelector(".fb-x").onclick=close;
-    el.querySelector("form").onsubmit=function(e){e.preventDefault();var v=inp.value.trim();if(!v)return;inp.value="";ask(v)};
-    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el&&!el.hidden)close()});
-  }
-
-  function cfg(){return window.gvChatCfg||{t:"",b:"https://mooly.vn"}}
-  function probe(cb){
-    var c=cfg(),done=false;function fin(x){if(done)return;done=true;cb(x)}
-    try{fetch(c.b+"/api/v1/widget/config?website_token="+encodeURIComponent(c.t)+"&locale=vi",{method:"POST"}).then(function(r){fin(String(r.status))}).catch(function(){fin("net")})}catch(e){fin("net")}
     setTimeout(function(){fin("timeout")},4000);
   }
-  function state(){var c=window.$chatwoot;return"sdk:"+(window.chatwootSDK?1:0)+" widget:"+(c?1:0)+" loaded:"+(c&&c.hasLoaded?1:0)+" host:"+location.host}
-  function why(x){
-    if(!window.chatwootSDK)return"Trình duyệt không tải được <b>sdk.js</b> từ mooly.vn. Nguyên nhân thường là mạng, tiện ích chặn quảng cáo, hoặc trang đang xem chặn tải script từ bên ngoài (ví dụ khi xem trong khung xem trước).";
-    if(x==="200")return"Máy chủ chat phản hồi bình thường nhưng khung chat chưa tải xong. Bạn thử tải lại trang.";
-    if(x==="net"||x==="timeout")return"SDK đã tải được nhưng khung chat không mở. Nhiều khả năng <b>mã hộp thư (token) hoặc tên miền của trang chưa được Mooly cho phép</b>. Hãy kiểm tra token và danh sách tên miền cho phép của hộp thư trong Mooly.";
-    return"Mooly không chấp nhận mã hộp thư hoặc tên miền này (mã "+x+"). Hãy kiểm tra token và danh sách tên miền cho phép của hộp thư trong Mooly.";
-  }
-  var want=false,timer=0,startT=0,reinj=false,runTried=false,statusB=null;
-  function realReady(){var c=window.$chatwoot;return !!(c&&c.hasLoaded)}
-  function showReal(){document.documentElement.classList.add("gv-ok");var h=document.querySelector(".woot-widget-holder");if(h)h.style.removeProperty("display");try{window.$chatwoot.toggle("open")}catch(e){}}
-  function runSdk(){try{if(window.chatwootSDK&&!window.$chatwoot)window.chatwootSDK.run({websiteToken:cfg().t,baseUrl:cfg().b})}catch(e){}}
-  function stop(){if(timer){clearInterval(timer);timer=0}}
   function fail(){
-    stop();want=false;var b=statusB||bubble("","bot");statusB=null;
-    probe(function(x){b.innerHTML="Chưa kết nối được với nhân viên.<br>"+why(x)+'<br><span style="font:10px/1.4 monospace;opacity:.6;word-break:break-all">'+state()+" cfg:"+x+"</span><br><br>"+CONTACT;scroll()});
+    msg('Khung chat đang tạm thời chưa kết nối được. Bạn vui lòng <a href="'+ZALO+'" target="_blank" rel="noopener" style="color:#f3d9a0;font-weight:700">nhắn Zalo</a> hoặc gọi <a href="tel:0708117926" style="color:#f3d9a0;font-weight:700">0708 117 926</a> giúp mình nhé.<div id="gv-chat-diag" style="margin-top:8px;font:11px/1.4 monospace;opacity:.9;word-break:break-all">đang kiểm tra…</div>',45000);
+    diag(function(x){var d=document.getElementById("gv-chat-diag");if(d)d.textContent=x});
   }
-  function pump(){
-    if(timer)return;
-    startT=Date.now();reinj=false;runTried=false;
-    if(!statusB)statusB=bubble("Đang kết nối với nhân viên…","bot");
-    timer=setInterval(function(){
-      var el=Date.now()-startT;
-      if(realReady()){
-        stop();var b=statusB;statusB=null;if(b)b.textContent="Đã kết nối. Đang mở khung chat nhân viên…";
-        if(want){want=false;setTimeout(function(){close();showReal()},250)}
-        return;
-      }
-      if(!window.chatwootSDK){
-        if(!reinj&&(window.gvSdkFail||el>12000)){reinj=true;var sc=document.createElement("script");sc.src=cfg().b+"/packs/js/sdk.js?r="+Date.now();sc.async=true;sc.onload=runSdk;sc.onerror=function(){window.gvSdkFail=true;fail()};document.head.appendChild(sc)}
-      }else if(!window.$chatwoot&&!runTried&&el>3000){runTried=true;runSdk()}
-      if(el>25000)fail();
-    },400);
-  }
-  window.gvOpenReal=function(){
+  function openChat(tries){
     var c=window.$chatwoot;
-    if(realReady()){
-      if(c.isOpen===true){try{c.toggle("close")}catch(e){}return}
-      close();showReal();return;
-    }
-    want=true;open();pump();
-  };
-  function open(){
-    if(!el)build();
-    el.hidden=false;var t=document.getElementById("gv-chat-toast");if(t)t.style.display="none";
-    if(!begun){begun=true;bubble(I.hello.t,"bot");if(location.hash.indexOf("chatdebug")>-1)probe(function(x){bubble("[chatdebug] "+state()+" cfg:"+x,"bot",true)})}
-    setTimeout(function(){try{inp.focus()}catch(x){}},50);
+    if(c&&c.hasLoaded&&typeof c.toggle==="function"){hide();try{c.toggle(c.isOpen===true?"close":"open")}catch(x){}return}
+    if(tries===0)msg("Đang kết nối với nhân viên…",0);
+    if(tries<24)setTimeout(function(){openChat(tries+1)},500);else fail();
   }
-  function close(){if(el)el.hidden=true}
-  window.gvFbOpen=open;window.gvFbClose=close;window.gvFbIsOpen=function(){return !!el&&!el.hidden};
+  window.addEventListener("message",function(e){if(e.data==="gv-chat-toggle")openChat(0)});
 })();
 </script>
 <!-- Chatbot Mooly (đúng đoạn mã gốc) -->
