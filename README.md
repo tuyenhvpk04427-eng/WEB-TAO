@@ -1867,8 +1867,8 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
     if(c&&typeof c.toggle==="function"){
       var was=isOpen();
       try{c.toggle(was?"close":"open")}catch(x){}
-      if(!was)setTimeout(function(){var k=cw();if(!(k&&k.hasLoaded))failed()},4000);
-    }else if(tries<8){setTimeout(function(){openChat(tries+1)},500)}else{toast()}
+      if(!was)setTimeout(function(){var k=cw();if(!(k&&k.hasLoaded))failed()},9000);
+    }else if(tries<16){setTimeout(function(){openChat(tries+1)},500)}else{toast()}
   }
   function mark(){var c=cw();if(ready||(c&&c.hasLoaded))document.documentElement.classList.add("gv-ok")}
   window.addEventListener("chatwoot:ready",function(){ready=true;mark()});
@@ -1903,7 +1903,7 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
 </style>
 <script>
 (function(){
-  var ZALO="https://zalo.me/1430671238891943406",el=null,msgs,inp,begun=false,wait=0;
+  var ZALO="https://zalo.me/1430671238891943406",el=null,msgs,inp,begun=false,wait=0,linking=false;
   window.gvSdkFail=false;
   window.addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"&&/mooly\.vn/.test(t.src||""))window.gvSdkFail=true},true);
   document.addEventListener("securitypolicyviolation",function(e){if(/mooly\.vn/.test(e.blockedURI||""))window.gvSdkFail=true});
@@ -1940,7 +1940,7 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
   function ask(text,key){bubble(text,"me",true);if(key==="__real"){tryReal();return}reply(key||route(text))}
   function build(){
     el=document.createElement("div");el.id="gvfb";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Trợ lý Givista");el.setAttribute("translate","no");el.className="notranslate";
-    el.innerHTML='<div class="fb-h"><span class="fb-av">G</span><div><b>Trợ lý Givista</b><small>Khung chat nhân viên chưa kết nối được · gợi ý nhanh bên dưới</small></div><button type="button" class="fb-x" aria-label="Đóng">×</button></div><div class="fb-m"></div><div class="fb-q"></div><form class="fb-f" autocomplete="off"><input type="text" maxlength="200" placeholder="Nhập câu hỏi của bạn…" aria-label="Nhập câu hỏi"><button type="submit">Gửi</button></form>';
+    el.innerHTML='<div class="fb-h"><span class="fb-av">G</span><div><b>Trợ lý Givista</b><small>Tự kết nối nhân viên khi sẵn sàng · gợi ý nhanh bên dưới</small></div><button type="button" class="fb-x" aria-label="Đóng">×</button></div><div class="fb-m"></div><div class="fb-q"></div><form class="fb-f" autocomplete="off"><input type="text" maxlength="200" placeholder="Nhập câu hỏi của bạn…" aria-label="Nhập câu hỏi"><button type="submit">Gửi</button></form>';
     document.body.appendChild(el);
     msgs=el.querySelector(".fb-m");inp=el.querySelector("input");
     var chips=[["Gợi ý quà tặng","advisor"],["Xem catalogue","catalog"],["Mô hình 3D","studio"],["Nhận báo giá","quote"],["Liên hệ nhanh","contact"],["Chat với nhân viên","__real"]],q=el.querySelector(".fb-q");
@@ -1965,15 +1965,16 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
   }
   function openReal(){document.documentElement.classList.add("gv-ok");close();try{window.$chatwoot.toggle("open")}catch(e){}}
   function tryReal(){
+    if(linking)return;linking=true;
     var b=bubble("Đang kết nối với nhân viên…","bot"),t0=Date.now(),tried=false,ended=false;
     function fail(){
-      if(ended)return;ended=true;
+      if(ended)return;ended=true;linking=false;
       probe(function(x){b.innerHTML="Chưa kết nối được với nhân viên.<br>"+why(x)+'<br><span style="font:10px/1.4 monospace;opacity:.6;word-break:break-all">'+state()+" cfg:"+x+"</span><br><br>"+CONTACT;scroll()});
     }
     (function step(){
       if(ended)return;
       var c=window.$chatwoot;
-      if(c&&c.hasLoaded){ended=true;b.textContent="Đã kết nối. Đang mở khung chat nhân viên…";setTimeout(openReal,300);return}
+      if(c&&c.hasLoaded){ended=true;linking=false;b.textContent="Đã kết nối. Đang mở khung chat nhân viên…";setTimeout(openReal,300);return}
       if(!tried&&Date.now()-t0>1200){
         tried=true;
         if(window.chatwootSDK){if(!c){try{window.chatwootSDK.run({websiteToken:cfg().t,baseUrl:cfg().b})}catch(e){}}}
@@ -1988,6 +1989,7 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
     el.hidden=false;var t=document.getElementById("gv-chat-toast");if(t)t.style.display="none";
     if(!begun){begun=true;bubble(I.hello.t,"bot");if(location.hash.indexOf("chatdebug")>-1)probe(function(x){bubble("[chatdebug] "+state()+" cfg:"+x,"bot",true)})}
     setTimeout(function(){try{inp.focus()}catch(x){}},50);
+    if(!(window.$chatwoot&&window.$chatwoot.hasLoaded))tryReal();
   }
   function close(){if(el)el.hidden=true}
   window.gvFbOpen=open;window.gvFbClose=close;window.gvFbIsOpen=function(){return !!el&&!el.hidden};
