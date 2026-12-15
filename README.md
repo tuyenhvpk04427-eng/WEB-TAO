@@ -1824,10 +1824,10 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 })();
 </script>
 <!-- ===== Chatbot Mooly (Chatwoot SDK): tải có thử lại, tự mở khi sẵn sàng, báo rõ nguyên nhân nếu lỗi ===== -->
-<style>.woot-widget-holder,.woot--bubble-holder{z-index:2147483647!important}</style>
+<style>.woot-widget-holder,.woot--bubble-holder{z-index:2147483647!important}.woot--bubble-holder{display:none!important}.woot-widget-holder.woot--hide{visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style>
 <script>
 (function(){
-  var BASE_URL="https://mooly.vn", TOKEN="FcbMSAWJmviBh2AD9z4SrBad";
+  var BASE_URL="https://mooly.vn", TOKEN="J6rmv8tkZyshHzdmphh8ALF7";
   var st="idle"; /* idle | loading | sdk-ok | ready | script-fail | no-reply */
   var pending=false, tries=0, watch=null, poll=null;
   window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light",locale:"vi"};
@@ -1844,7 +1844,9 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
     if(st==="ready")return;
     st="ready";clearTimeout(watch);clearInterval(poll);
     try{console.log("[Givista chat] widget sẵn sàng")}catch(x){}
+    try{window.$chatwoot.toggleBubbleVisibility("hide")}catch(x){}
     if(pending){pending=false;try{window.$chatwoot.toggle("open")}catch(x){}}
+    else{try{if(window.$chatwoot.isOpen===true)window.$chatwoot.toggle("close")}catch(x){}}
   }
   window.addEventListener("chatwoot:ready",markReady);
   window.addEventListener("chatwoot:error",function(e){try{console.warn("[Givista chat] chatwoot:error",e&&e.detail)}catch(x){}});
