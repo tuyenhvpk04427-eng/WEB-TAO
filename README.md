@@ -1834,7 +1834,7 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
 <!-- Cài đặt + nút "Chat" (nằm cạnh Zalo) điều khiển khung chat Mooly -->
 <script>
 (function(){
-  var TOKEN="P1myAxjf37irU7C2McSNuDDQ",BASE="https://mooly.vn",ZALO="https://zalo.me/1430671238891943406",ready=false;
+  var TOKEN="ZEnQtsK9Z9q26FGyffQAHNkQ",BASE="https://mooly.vn",ZALO="https://zalo.me/1430671238891943406",ready=false;
   window.gvChatCfg={t:TOKEN,b:BASE};
   window.chatwootSettings={position:"right",type:"standard",hideMessageBubble:true,darkMode:"light"};
   function cw(){return window.$chatwoot}
@@ -2003,7 +2003,7 @@ html:not(.gv-ok) .woot-widget-holder{display:none!important}
     s.parentNode.insertBefore(g,s);
     g.onload=function(){
       window.chatwootSDK.run({
-        websiteToken: "P1myAxjf37irU7C2McSNuDDQ",
+        websiteToken: "ZEnQtsK9Z9q26FGyffQAHNkQ",
         baseUrl: BASE_URL
       });
     };
