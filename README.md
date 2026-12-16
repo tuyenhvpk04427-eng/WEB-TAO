@@ -1958,7 +1958,7 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 /* Theo dõi hành vi khách để tự cộng điểm trong Google Sheet.
    Dán link Web App (kết thúc bằng /exec) của file Code.gs vào dòng dưới. */
 (function(){
-var URL_TRACK="https://script.google.com/macros/s/AKfycbzicDVm1EKWxJQGmJqHD5wuHqR_xV1UMfW5ggZhpvlyXuKmKJ3P0RiDmTfZsgOggn7n/exec";
+var URL_TRACK="https://script.google.com/macros/s/AKfycbxikY-uU7BCcnbjFyMZqBsG_0s5N5VwCcWvg-LCPrOJKBnJqcSNFGQ-wGgK4Pe3dX05/exec";
 var gf=document.getElementById("gvapp");if(!gf)return;
 var vid="";try{vid=localStorage.getItem("gv_vid")||"";if(!vid){vid="KH"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);localStorage.setItem("gv_vid",vid)}}catch(x){}
 if(!vid)vid="KH"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
