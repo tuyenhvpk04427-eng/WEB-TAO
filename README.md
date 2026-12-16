@@ -1954,4 +1954,42 @@ b.onclick=function(){try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.e
 })();
 </script>
 <!-- Crisp chat được nhúng trực tiếp trong iframe Givista; không tải SDK ở trang cha. -->
+<script>
+/* Theo dõi hành vi khách để tự cộng điểm trong Google Sheet.
+   Dán link Web App (kết thúc bằng /exec) của file Code.gs vào dòng dưới. */
+(function(){
+var URL_TRACK="https://script.google.com/macros/s/AKfycbxBnT2byWjF7NGyusuDshjXRN10I57TmkvZ_NjbZ5Dya8YXc0kFR_k0lw9ohBqPGHW3/exec";
+var gf=document.getElementById("gvapp");if(!gf)return;
+var vid="";try{vid=localStorage.getItem("gv_vid")||"";if(!vid){vid="KH"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);localStorage.setItem("gv_vid",vid)}}catch(x){}
+if(!vid)vid="KH"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function send(evt,extra){
+  if(!/^https:\/\/script\.google\.com\//.test(URL_TRACK))return;
+  var o={vid:vid,evt:evt};for(var k in (extra||{}))o[k]=extra[k];
+  try{fetch(URL_TRACK,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)})}catch(x){}
+}
+gf.addEventListener("load",function(){
+  var w=gf.contentWindow,d=gf.contentDocument;if(!w||!d)return;
+  send("visit");
+  try{var q=new URLSearchParams(location.search);if(q.get("src")==="email")send("click",{note:q.get("utm_campaign")||"email"})}catch(x){}
+  d.addEventListener("click",function(ev){
+    var t=ev.target&&ev.target.closest?ev.target.closest("a,button,[data-catalog],#gs-logo"):null;if(!t)return;
+    var h=t.getAttribute("href")||"";
+    if(t.hasAttribute("data-catalog"))send("cat");
+    else if(/^tel:/i.test(h)||/zalo\.me/i.test(h))send("call",{note:h.slice(0,60)});
+    else if(t.id==="gv-chat-open")send("msg");
+    else if(t.id==="gs-logo")send("logo");
+  },true);
+  if(typeof w.gvSend==="function"&&!w.gvSend.__t){
+    var o=w.gvSend;
+    w.gvSend=function(p){
+      try{if(p&&/báo giá|Đơn hàng/i.test(p.loai||"")){
+        var m=String(p.ghichu||"").match(/Email:\s*([^\s|]+)/);
+        send("quote",{name:p.ten,company:p.doanhnghiep,phone:String(p.sdt||"").replace(/^'/,""),email:p.email||(m?m[1]:""),qty:p.soluong,note:p.loai})}}catch(x){}
+      return o.apply(this,arguments)};
+    w.gvSend.__t=1;
+  }
+});
+})();
+</script>
+
 </body></html>
